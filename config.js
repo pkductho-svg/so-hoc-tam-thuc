@@ -1,15 +1,22 @@
-// Dán link máy chủ cấp mã (Apps Script, kết thúc bằng /exec) vào giữa hai dấu nháy.
-// Để trống "" nếu chưa muốn bắt nhập mã kích hoạt (khi đó mở được cả 2 phần).
+// =====================================================================
+//  CẤU HÌNH APP – chỉ cần sửa file này
+// =====================================================================
+
+// ----- 1. THƯƠNG HIỆU -----
+window.APP = {
+  ten:     "Số Học Tâm Thức",                          // tên hiện trên đầu app và tab trình duyệt
+  slogan:  "Hatha Insight · Hiểu mình – hiểu người",   // dòng chữ nhỏ dưới tên
+  sdt:     "0931547687",                               // số ở khung "ĐẶT LỊCH LUẬN GIẢI" (ghi false để ẩn khung)
+  zalo:    "0931547687",                               // số Zalo cho nút tròn góc phải (ghi false để ẩn nút)
+  loiCamOn: "Cảm ơn bạn đã tin tưởng, để luận giải tốt nhất hãy liên hệ tôi nhé ❤️"
+};
+
+// ----- 2. MÁY CHỦ MÃ KÍCH HOẠT -----
+// Dán link Ứng dụng web của Apps Script (kết thúc bằng /exec).
+// Để trống "" thì không cần mã, ai cũng xem được cả 2 phần.
 window.LIC_URL = "https://script.google.com/macros/s/AKfycbzMudzn_CzDJzrQ1yrYjPaj-hAC8NWhEqp5NZuw2J9FrQRcx0lNL7MkbXvQiDq3tdbP/exec";
 
-// ===== PHÂN QUYỀN THEO PHẦN =====
-// Tên phần:  "boso" = Bộ số cá nhân   |   "namcn" = Năm cá nhân   |   "all" = cả hai
-// Cách 1 (khuyên dùng): máy chủ trả về thêm  perms: "boso" / "namcn" / "all"  khi mã hợp lệ.
-// Cách 2: đặt tiền tố cho mã khi tạo, ví dụ  BS-XXXX-XXXX  chỉ mở Bộ số.
-window.PERM_PREFIX = {
-  "BS-":  ["boso"],
-  "NC-":  ["namcn"],
-  "VIP-": ["all"]
-};
-// Mã cũ (máy chủ không trả perms, mã không có tiền tố) được mở phần nào:
+// ----- 3. PHÂN QUYỀN (dùng khi máy chủ không trả về cột Quyền) -----
+// "boso" = Bộ số cá nhân | "namcn" = Năm cá nhân | "all" = cả hai
+window.PERM_PREFIX = { "BS-": ["boso"], "NC-": ["namcn"], "VIP-": ["all"] };
 window.DEFAULT_PERMS = ["namcn"];

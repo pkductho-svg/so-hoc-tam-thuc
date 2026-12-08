@@ -120,8 +120,8 @@ body::before{content:"";position:fixed;left:50%;top:50%;width:min(92vw,620px);he
 <div id="gate" hidden><img class="glogo" src="logo-tron.png" alt="Hatha Insight"><div class="gb"><h2>Kích hoạt ứng dụng</h2><p>Nhập mã kích hoạt do người bán cung cấp để sử dụng. Mã chỉ dùng được trên số thiết bị giới hạn.</p><input id="gcode" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button id="gok">Kích hoạt</button><div id="gmsg"></div></div></div>
 <div class="wrap">
 <div class="brand"><img src="logo-tron.png" alt="Hatha Insight"></div>
-<h1 class="apph">Số Học Tâm Thức</h1>
-<p class="tagl">Hatha Insight · Hiểu mình – hiểu người</p>
+<h1 class="apph" id="appTen">Số Học Tâm Thức</h1>
+<p class="tagl" id="appSlogan">Hatha Insight · Hiểu mình – hiểu người</p>
 <div class="tabs" id="tabs">
  <button class="tab" data-t="boso">Bộ số cá nhân<span class="lk"></span></button>
  <button class="tab" data-t="namcn">Năm cá nhân<span class="lk"></span></button>
@@ -138,13 +138,13 @@ body::before{content:"";position:fixed;left:50%;top:50%;width:min(92vw,620px);he
 <div id="lockbox" class="sec" hidden><h2>🔒 Phần này cần mã kích hoạt</h2><p>Mã của bạn chưa bao gồm phần <b id="lkname"></b>. Nhập mã kích hoạt của phần này để mở khóa.</p><input id="lkcode" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button id="lkok">Mở khóa</button><div id="lkmsg"></div></div>
 <div id="outB" style="display:none;margin-top:14px"></div>
 <div id="out"></div>
-<div class="book noprint">Để thấu hiểu sâu sắc bản đồ cuộc đời và kích hoạt tối ưu<b>ĐẶT LỊCH LUẬN GIẢI: 0931547687</b></div>
+<div class="book noprint" id="appBook">Để thấu hiểu sâu sắc bản đồ cuộc đời và kích hoạt tối ưu<b>ĐẶT LỊCH LUẬN GIẢI: <span id="appSdt">0931547687</span></b></div>
 <p class="note noprint" style="text-align:center;margin-top:10px">Bản luận giải được tạo tự động; mang tính tham khảo, định hướng phát triển.</p>
 <p class="note noprint" style="text-align:center"><span id="adm" role="button">Quản trị</span> <span id="pinbox" hidden><input id="pin" type="password" placeholder="Nhập mã admin" style="width:140px;padding:4px"> <button id="pinok" class="chip">Xác nhận</button></span> <b id="pmsg"></b></p>
 <p class="note noprint" style="text-align:center" id="licinfo"></p>
 </div>
 <div class="ov" id="ov"><div class="ovb" onclick="event.stopPropagation()"><div class="ovl" id="ovl"></div><div class="ovn" id="ovn"></div><div class="ovd" id="ovd"></div><button id="ovx" style="background:#0f172a">Đóng lại</button></div></div>
-<a class="zalo noprint" href="https://zalo.me/0931547687" target="_blank" rel="noopener noreferrer" title="Chat qua Zalo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="34" height="34"><path fill="#FFF" fill-rule="evenodd" d="M20,2C10.1,2,2,10.1,2,20s8.1,18,18,18s18-8.1,18-18S29.9,2,20,2z M29.1,23.3c0,1.2-0.5,2.3-1.4,3.1c-0.9,0.8-2.1,1.2-3.3,1.2H14.7c-0.8,0-1.6-0.2-2.3-0.6l-5.1,1.8c-0.4,0.1-0.8,0-1.1-0.2c-0.3-0.2-0.5-0.6-0.5-1l0.6-5.4c-0.8-1-1.3-2.3-1.3-3.7c0-3.3,2.7-6,6-6h13.1c1.2,0,2.4,0.4,3.3,1.2c0.9,0.8,1.4,2,1.4,3.1V23.3z"/></svg></a>
+<a class="zalo noprint" id="appZalo" href="https://zalo.me/0931547687" target="_blank" rel="noopener noreferrer" title="Chat qua Zalo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="34" height="34"><path fill="#FFF" fill-rule="evenodd" d="M20,2C10.1,2,2,10.1,2,20s8.1,18,18,18s18-8.1,18-18S29.9,2,20,2z M29.1,23.3c0,1.2-0.5,2.3-1.4,3.1c-0.9,0.8-2.1,1.2-3.3,1.2H14.7c-0.8,0-1.6-0.2-2.3-0.6l-5.1,1.8c-0.4,0.1-0.8,0-1.1-0.2c-0.3-0.2-0.5-0.6-0.5-1l0.6-5.4c-0.8-1-1.3-2.3-1.3-3.7c0-3.3,2.7-6,6-6h13.1c1.2,0,2.4,0.4,3.3,1.2c0.9,0.8,1.4,2,1.4,3.1V23.3z"/></svg></a>
 <script>
 const $=id=>document.getElementById(id);
 const N={
@@ -360,6 +360,15 @@ function loadRef(){const box=$("refbox");if(!box)return;const put=t=>{$("refmsg"
 
 const present3=p=>p.has(3);
 
+/* ===== THÔNG TIN THƯƠNG HIỆU LẤY TỪ config.js (window.APP) ===== */
+(function(){const A=window.APP||{},set=(id,v)=>{const e=document.getElementById(id);if(e&&v!=null&&v!=="")e.textContent=v};
+ set("appTen",A.ten);set("appSlogan",A.slogan);set("appSdt",A.sdt);
+ if(A.ten)document.title=A.ten+" – Bộ Số & Năm Cá Nhân";
+ const z=document.getElementById("appZalo");if(z){if(A.zalo)z.href="https://zalo.me/"+String(A.zalo).replace(/\D/g,"");if(A.zalo===false)z.remove()}
+ if(A.sdt===false){const b=document.getElementById("appBook");if(b)b.remove()}
+ if(A.loiCamOn)window.LOI_CAM_ON=A.loiCamOn;
+})();
+
 /* =====================================================================
    PHẦN 1: BỘ SỐ CÁ NHÂN (thuật toán giữ nguyên từ bản tra cứu năng lượng số)
    ===================================================================== */
@@ -438,7 +447,7 @@ const BS=(()=>{
 <div class="sec s4"><h2>Bản đồ chặng & thách thức</h2><div class="tw"><table><tr><th>Chặng (tuổi)</th><th>Chỉ số</th><th>Thách thức</th></tr>${rows}</table></div></div>
 ${det?`<div class="sec det"><h2>Luận giải chi tiết</h2>${det}</div>`:""}
 ${lk.length?`<div class="sec det"><h2>Luận giải liên kết các số</h2>${lk.map(x=>`${x.ten?`<h3>${esc(x.ten)}</h3>`:""}<p>${esc(x.nd).replace(/\n/g,"<br>")}</p>`).join("")}</div>`:""}
-<div class="thanks">Cảm ơn bạn đã tin tưởng, để luận giải tốt nhất hãy liên hệ tôi nhé ❤️</div>`;
+<div class="thanks">${window.LOI_CAM_ON||"Cảm ơn bạn đã tin tưởng, để luận giải tốt nhất hãy liên hệ tôi nhé ❤️"}</div>`;
   $("outB").style.display="block";
   $("prtB").onclick=()=>savePdf($("outB"),"Bo-so-"+slug(NAME),$("pmsgB"));
  }
@@ -469,7 +478,7 @@ function render(D,Y){
  const chips=[];for(let k=Y-4;k<=Y+4;k++)if(k>D.y&&k-D.y<=80)chips.push(`<button class="chip ${k==Y?"on":""}" data-y="${k}">${k}${A?" · "+ncn(D.rD,D.rM,k):""}</button>`);
  const base=A?`<div class="sec"><h2>Chỉ số nền tảng</h2><div class="grid"><div class="k"><b>${D.dd}</b><span>Đường đời</span></div><div class="k"><b>${D.sm}</b><span>Sứ mệnh</span></div><div class="k"><b>${D.lh}</b><span>Linh hồn</span></div><div class="k"><b>${D.nc}</b><span>Nhân cách</span></div></div><div class="tw" style="margin-top:8px"><table><tr><th>Chặng</th><th>Đỉnh</th><th>Thách thức</th><th>Đến tuổi</th></tr>${D.pyr.map((p,i)=>`<tr class="${i==chang(D,Y).i?"cur":""}"><td>${p.ten}</td><td>${p.dinh}</td><td>${p.tt}</td><td>${p.age}</td></tr>`).join("")}</table></div></div>`:"";
  $("out").style.display=TAB=="namcn"?"block":"none";
- $("out").innerHTML=`<div class="pdfonly pdfhead"><img src="logo-tron.png" alt=""><div>HATHA INSIGHT</div></div><h1>${D.name}</h1><p class="sub">Sinh ${D.d}/${D.m}/${D.y} · ${A?"Luận giải":"Thông điệp"} năm ${Y}${Y==cur?" (năm hiện tại)":""}${A?" · Chế độ Admin":""}</p><div class="chips noprint">${chips.join("")}</div><div class="noprint" style="text-align:center;margin:6px 0"><button id="prt" class="chip">Lưu PDF A4</button> <span id="pmsg2" class="note"></span></div>${base}${essay(D,Y)}<div class="thanks">Cảm ơn bạn đã tin tưởng, để luận giải tốt nhất hãy liên hệ tôi nhé ❤️</div>`;
+ $("out").innerHTML=`<div class="pdfonly pdfhead"><img src="logo-tron.png" alt=""><div>HATHA INSIGHT</div></div><h1>${D.name}</h1><p class="sub">Sinh ${D.d}/${D.m}/${D.y} · ${A?"Luận giải":"Thông điệp"} năm ${Y}${Y==cur?" (năm hiện tại)":""}${A?" · Chế độ Admin":""}</p><div class="chips noprint">${chips.join("")}</div><div class="noprint" style="text-align:center;margin:6px 0"><button id="prt" class="chip">Lưu PDF A4</button> <span id="pmsg2" class="note"></span></div>${base}${essay(D,Y)}<div class="thanks">${window.LOI_CAM_ON||"Cảm ơn bạn đã tin tưởng, để luận giải tốt nhất hãy liên hệ tôi nhé ❤️"}</div>`;
  $("out").querySelectorAll(".chip[data-y]").forEach(b=>b.onclick=()=>{$("v").value=b.dataset.y;goNam()});
  if(A)loadRef();
  $("prt").onclick=()=>savePdf($("out"),"Luan-giai-"+slug(D.name)+"-"+Y,$("pmsg2"));
