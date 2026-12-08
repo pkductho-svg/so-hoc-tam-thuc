@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Thần Số Học – Bộ Số & Năm Cá Nhân</title>
+<title>Số Học Tâm Thức – Bộ Số & Năm Cá Nhân</title>
 <link rel="manifest" href="manifest.webmanifest">
 <script src="config.js"></script>
 <script src="du-lieu-bo-so.js"></script>
@@ -11,7 +11,7 @@
 <meta name="theme-color" content="#1e1b4b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Thần Số Học">
+<meta name="apple-mobile-web-app-title" content="Số Học Tâm Thức">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
@@ -106,6 +106,13 @@ body::before{content:"";position:fixed;left:50%;top:50%;width:min(92vw,620px);he
 .ovn{font-size:34px;font-weight:800;color:var(--pr);background:linear-gradient(135deg,#6366f1,#a855f7,#ec4899);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px;line-height:1.1}
 .ovd{font-size:14px;line-height:1.55;background:var(--bg);padding:12px;border-radius:10px;margin-bottom:14px;text-align:left;white-space:pre-line}
 .zalo{position:fixed;bottom:22px;right:22px;z-index:999;width:56px;height:56px;border-radius:50%;background:#0068ff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 15px #0068ff66}
+
+.pv{position:fixed;inset:0;z-index:10000;background:rgba(15,23,42,.78);display:flex;flex-direction:column;gap:10px;padding:14px}
+.pvbar{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;max-width:1000px;width:100%;margin:0 auto}
+.pvbar b{color:#fff;font-size:13px;flex:1 1 100%;text-align:center;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pvbar button{width:auto;grid-column:auto;padding:9px 20px}.pvbar .pvx{background:#334155}
+.pv iframe{flex:1;width:100%;max-width:1000px;margin:0 auto;border:0;border-radius:10px;background:#fff}
+@media print{.pv{display:none!important}}
 @media print{.zalo,.ov,.tabs,#lockbox,.book,.brand,.apph,.tagl{display:none!important}html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#fff}body::before{animation:none;opacity:.14;position:fixed}.wrap{background:transparent;box-shadow:none;padding:0}.sec{background:rgba(255,255,255,.6)}.pdfonly{display:block!important}}
 </style>
 </head>
@@ -113,7 +120,7 @@ body::before{content:"";position:fixed;left:50%;top:50%;width:min(92vw,620px);he
 <div id="gate" hidden><img class="glogo" src="logo-tron.png" alt="Hatha Insight"><div class="gb"><h2>Kích hoạt ứng dụng</h2><p>Nhập mã kích hoạt do người bán cung cấp để sử dụng. Mã chỉ dùng được trên số thiết bị giới hạn.</p><input id="gcode" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button id="gok">Kích hoạt</button><div id="gmsg"></div></div></div>
 <div class="wrap">
 <div class="brand"><img src="logo-tron.png" alt="Hatha Insight"></div>
-<h1 class="apph">Thần Số Học</h1>
+<h1 class="apph">Số Học Tâm Thức</h1>
 <p class="tagl">Hatha Insight · Hiểu mình – hiểu người</p>
 <div class="tabs" id="tabs">
  <button class="tab" data-t="boso">Bộ số cá nhân<span class="lk"></span></button>
@@ -504,6 +511,18 @@ function refreshTabs(){
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{TAB=b.dataset.t;refreshTabs.manual=true;try{localStorage.setItem("tab",TAB)}catch(e){}er("");refreshTabs();refreshTabs.manual=false;
  // đã có thông tin thì tự hiện kết quả của tab vừa chọn
  if(can(TAB)&&$("nm").value.trim()&&$("d").value&&$("m").value&&$("y").value&&!(TAB=="boso"?$("outB").innerHTML:$("out").innerHTML))go()});
+const laDienThoai=()=>/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent))||(matchMedia("(pointer:coarse)").matches&&!matchMedia("(pointer:fine)").matches);
+function xemTruocPdf(blob,fn,say){
+ const url=URL.createObjectURL(blob),pv=document.createElement("div");pv.className="pv";
+ pv.innerHTML=`<div class="pvbar"><b></b><button class="pvp">🖨 In</button><button class="pvs">⬇ Lưu file PDF</button><button class="pvx">Đóng</button></div><iframe title="Xem trước PDF"></iframe>`;
+ pv.querySelector("b").textContent="Xem trước: "+fn;
+ const fr=pv.querySelector("iframe");fr.src=url;
+ const close=()=>{pv.remove();document.removeEventListener("keydown",esc);setTimeout(()=>URL.revokeObjectURL(url),1000)},esc=e=>{if(e.key=="Escape")close()};
+ pv.querySelector(".pvx").onclick=close;document.addEventListener("keydown",esc);
+ pv.querySelector(".pvs").onclick=()=>{const a=document.createElement("a");a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove()};
+ pv.querySelector(".pvp").onclick=()=>{try{fr.contentWindow.focus();fr.contentWindow.print()}catch(e){window.open(url,"_blank")}};
+ document.body.appendChild(pv);say("");
+}
 async function savePdf(src,base,msg){
  const say=t=>{if(msg)msg.textContent=t};
  if(!window.html2pdf)return say("Công cụ PDF chưa tải xong, vui lòng thử lại sau vài giây.");
@@ -513,6 +532,7 @@ async function savePdf(src,base,msg){
  const fn=base+".pdf";
  try{
   const blob=await html2pdf().set({margin:[10,10,12,10],filename:fn,image:{type:"jpeg",quality:.95},html2canvas:{scale:2,backgroundColor:"#ffffff",width:700,windowWidth:700,x:0,y:0,scrollX:0,scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"],avoid:["p","li","tr","h2",".k",".bc",".quote"]}}).from(box).outputPdf("blob");
+  if(!laDienThoai())return xemTruocPdf(blob,fn,say);
   const file=new File([blob],fn,{type:"application/pdf"});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:fn});say("Đã tạo PDF.");return}catch(e){if(e&&e.name=="AbortError"){say("");return}}}
   const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();
