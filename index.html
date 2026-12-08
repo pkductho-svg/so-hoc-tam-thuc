@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Thần Số Học – Bộ Số & Năm Cá Nhân</title>
+<link rel="manifest" href="manifest.webmanifest">
+<script src="config.js"></script>
+<script src="du-lieu-bo-so.js"></script>
+<script src="html2pdf.bundle.min.js" defer></script>
+<meta name="theme-color" content="#1a237e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Thần Số Học">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+#gate{position:fixed;inset:0;z-index:99;background:linear-gradient(160deg,#1a237e,#3949ab);display:flex;align-items:center;justify-content:center;padding:20px}#gate[hidden]{display:none!important}
+#gate .gb{background:#fff;color:#222;border-radius:16px;padding:26px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 40px #0005}
+#gate h2{margin:0 0 6px;color:#1a237e;font-size:20px}#gate p{font-size:14px;color:#555;margin:6px 0 14px}
+#gate input{width:100%;box-sizing:border-box;padding:13px;border:1px solid #ccd;border-radius:10px;font-size:17px;text-align:center;letter-spacing:1px;text-transform:uppercase}
+#gate button{width:100%;margin-top:10px;padding:13px;border:0;border-radius:10px;background:#1a5fd0;color:#fff;font-size:16px;font-weight:600}
+.thanks{text-align:center;margin:18px 0 6px;padding:12px;font-size:15px;font-weight:600;color:var(--dk)}
+.pdfroot{width:700px;box-sizing:border-box;--bg:#fff;--card:#fff;--tx:#111;--mu:#555;--pr:#1a5fd0;--dk:#1a237e;--ac:#b71c1c;--bd:#ccc;--hl:#fff3e0;color-scheme:light;background:#fff;color:#111;font-size:13px;line-height:1.5;padding:0}.pdfroot .sec{margin-top:8px;padding:10px}
+#gmsg{color:#c62828;font-size:13px;margin-top:10px;min-height:18px}
+body.locked>*:not(#gate){display:none!important}
+:root{--bg:#f4f7f9;--card:#fff;--tx:#222;--mu:#667;--pr:#1a5fd0;--dk:#1a237e;--ac:#c62828;--bd:#dde3ea;--hl:#fff3e0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181f;--card:#1e242d;--tx:#e8ecf1;--mu:#9aa5b4;--pr:#7ab0ff;--dk:#a9b7ff;--ac:#ff8a80;--bd:#33404f;--hl:#3a2f1c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#14181f;--card:#1e242d;--tx:#e8ecf1;--mu:#9aa5b4;--pr:#7ab0ff;--dk:#a9b7ff;--ac:#ff8a80;--bd:#33404f;--hl:#3a2f1c;color-scheme:dark}
+@media print{:root,:root[data-theme]{--bg:#fff;--card:#fff;--tx:#111;--mu:#555;--pr:#1a5fd0;--dk:#1a237e;--ac:#b71c1c;--bd:#ccc;--hl:#fff3e0;color-scheme:light;padding:0}}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;padding:12px;background:var(--bg);color:var(--tx);font:15px/1.6 'Segoe UI',Roboto,Arial,sans-serif}
+.wrap{max-width:900px;margin:auto}
+.form{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;display:grid;gap:8px;grid-template-columns:repeat(4,1fr)}
+.form .n{grid-column:1/-1}
+input,button{font:inherit;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);width:100%;min-width:0}
+button{background:var(--pr);color:#fff;border:0;font-weight:700;cursor:pointer;grid-column:1/-1}
+label{font-size:12px;color:var(--mu)}
+#out{display:none;margin-top:14px}
+h1{font-size:1.35rem;text-align:center;color:var(--dk);margin:6px 0;text-transform:uppercase}
+.sub{text-align:center;color:var(--mu);margin:0 0 10px}
+h2{font-size:1.05rem;color:var(--dk);border-bottom:2px solid var(--pr);padding-bottom:3px;margin:0 0 8px}
+h3{font-size:.98rem;color:var(--pr);margin:12px 0 4px}
+.sec{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-top:12px;break-inside:avoid-page}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}
+.k{border:1px solid var(--bd);border-radius:8px;padding:6px;text-align:center}
+.k b{display:block;font-size:1.35rem;color:var(--pr)}
+.k span{font-size:11px;color:var(--mu);text-transform:uppercase}
+.big b{color:var(--ac)}
+p{margin:4px 0}
+ul{margin:4px 0;padding-left:20px}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid var(--bd);padding:5px 7px;text-align:left}
+th{background:var(--bg)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:4px}
+.chip{flex:0 0 auto;width:auto;padding:6px 10px;background:var(--card);color:var(--tx);border:1px solid var(--bd);font-weight:400;grid-column:auto}
+.chip.on{background:var(--pr);color:#fff;font-weight:700}
+.quote{border-left:4px solid var(--pr);padding:4px 10px;background:var(--bg);font-style:italic}
+.cur{background:var(--hl)}
+.note{font-size:12px;color:var(--mu)}
+@media (max-width:520px){.form{grid-template-columns:repeat(3,1fr)}.form .yv{grid-column:1/-1}}
+.cs{font-size:12px;color:var(--mu);border-left:3px solid var(--bd);padding-left:8px}
+#adm{cursor:pointer;text-decoration:underline}
+@page{size:A4;margin:12mm}
+@media print{body{padding:0;font-size:11pt;line-height:1.45}.form,.chips,.noprint{display:none!important}.wrap{max-width:none}.sec{border-color:#bbb;margin-top:8px;padding:10px}h3{break-after:avoid}table,.k,.quote{break-inside:avoid}.tw{overflow:visible}}
+
+/* ===== Phần gộp: tab, phân quyền, bộ số ===== */
+.apph{font-size:1.15rem;margin:4px 0 10px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px}
+.tab{grid-column:auto;background:var(--card);color:var(--tx);border:1px solid var(--bd);font-weight:600;padding:11px 6px}
+.tab.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+.tab .lk{font-size:12px;margin-left:4px}
+.form.bo{grid-template-columns:repeat(3,1fr)}
+.form [hidden],#frm[hidden]{display:none!important}
+#lockbox{text-align:center}#lockbox input{max-width:320px;text-align:center;letter-spacing:1px;margin:8px auto 0;display:block}
+#lockbox button{max-width:320px;margin:8px auto 0;display:block}#lkmsg{color:var(--ac);font-size:13px;min-height:18px;margin-top:6px}
+.bsg{display:grid;grid-template-columns:repeat(2,1fr);gap:6px}
+.bsg.c3{grid-template-columns:repeat(3,1fr)}
+@media (min-width:700px){.bsg{grid-template-columns:repeat(3,1fr)}}
+.bc{display:flex;justify-content:space-between;align-items:center;gap:6px;border:1px solid var(--bd);border-radius:8px;padding:7px 10px;cursor:pointer;background:var(--card)}
+.bc span{font-size:13px;color:var(--mu);line-height:1.3}
+.bc b{font-size:1.15rem;color:var(--pr);text-align:right;white-space:nowrap}
+.bsg.c3 .bc{flex-direction:column;justify-content:center;text-align:center;gap:2px}
+.bsg.c3 .bc b{text-align:center;white-space:normal}
+.bc b.kd,.kd{color:var(--ac)!important}
+.s1{border-left:4px solid #0284c7}.s2{border-left:4px solid #8b5cf6}.s3{border-left:4px solid #d97706}.s4{border-left:4px solid #475569}
+.tcl{cursor:pointer;font-weight:700;color:var(--pr)}
+.det h3{margin-top:10px}.det .note{margin-top:0}
+.book{margin-top:12px;padding:10px;border-radius:12px;text-align:center;background:linear-gradient(135deg,#0f172a,#1e1b4b);color:#cbd5e1;font-size:13px}
+.book b{display:block;color:#f43f5e;font-size:16px;letter-spacing:.5px}
+.ov{position:fixed;inset:0;background:rgba(15,23,42,.6);display:flex;align-items:center;justify-content:center;z-index:9999;opacity:0;pointer-events:none;transition:opacity .25s;padding:20px}
+.ov.on{opacity:1;pointer-events:auto}
+.ovb{background:var(--card);color:var(--tx);width:100%;max-width:360px;max-height:85vh;overflow:auto;border-radius:16px;padding:20px;text-align:center;box-shadow:0 20px 25px -5px #0003}
+.ovl{font-size:12px;text-transform:uppercase;color:var(--mu);font-weight:700;margin-bottom:6px}
+.ovn{font-size:34px;font-weight:800;color:var(--pr);margin-bottom:10px;line-height:1.1}
+.ovd{font-size:14px;line-height:1.55;background:var(--bg);padding:12px;border-radius:10px;margin-bottom:14px;text-align:left;white-space:pre-line}
+.zalo{position:fixed;bottom:22px;right:22px;z-index:999;width:56px;height:56px;border-radius:50%;background:#0068ff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 15px #0068ff66}
+@media print{.zalo,.ov,.tabs,#lockbox,.book{display:none!important}}
+</style>
+</head>
+<body>
+<div id="gate" hidden><div class="gb"><h2>Kích hoạt ứng dụng</h2><p>Nhập mã kích hoạt do người bán cung cấp để sử dụng. Mã chỉ dùng được trên số thiết bị giới hạn.</p><input id="gcode" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button id="gok">Kích hoạt</button><div id="gmsg"></div></div></div>
+<div class="wrap">
+<h1 class="apph">Thần Số Học</h1>
+<div class="tabs" id="tabs">
+ <button class="tab" data-t="boso">Bộ số cá nhân<span class="lk"></span></button>
+ <button class="tab" data-t="namcn">Năm cá nhân<span class="lk"></span></button>
+</div>
+<div class="form" id="frm">
+ <div class="n"><label>Họ và tên (khai sinh)</label><input id="nm" placeholder="NGUYỄN VĂN A" autocomplete="off"></div>
+ <div><label>Ngày</label><input id="d" type="number" min="1" max="31" inputmode="numeric"></div>
+ <div><label>Tháng</label><input id="m" type="number" min="1" max="12" inputmode="numeric"></div>
+ <div><label>Năm sinh</label><input id="y" type="number" min="1900" inputmode="numeric"></div>
+ <div class="yv" id="yvbox"><label>Năm cần xem</label><input id="v" type="number" min="1901" inputmode="numeric"></div>
+ <button id="go">XEM</button>
+ <div id="err" class="noprint" style="grid-column:1/-1;color:#c62828;font-size:13px;text-align:center"></div>
+</div>
+<div id="lockbox" class="sec" hidden><h2>🔒 Phần này cần mã kích hoạt</h2><p>Mã của bạn chưa bao gồm phần <b id="lkname"></b>. Nhập mã kích hoạt của phần này để mở khóa.</p><input id="lkcode" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button id="lkok">Mở khóa</button><div id="lkmsg"></div></div>
+<div id="outB" style="display:none;margin-top:14px"></div>
+<div id="out"></div>
+<div class="book noprint">Để thấu hiểu sâu sắc bản đồ cuộc đời và kích hoạt tối ưu<b>ĐẶT LỊCH LUẬN GIẢI: 0931547687</b></div>
+<p class="note noprint" style="text-align:center;margin-top:10px">Bản luận giải được tạo tự động; mang tính tham khảo, định hướng phát triển.</p>
+<p class="note noprint" style="text-align:center"><span id="adm" role="button">Quản trị</span> <span id="pinbox" hidden><input id="pin" type="password" placeholder="Nhập mã admin" style="width:140px;padding:4px"> <button id="pinok" class="chip">Xác nhận</button></span> <b id="pmsg"></b></p>
+<p class="note noprint" style="text-align:center" id="licinfo"></p>
+</div>
+<div class="ov" id="ov"><div class="ovb" onclick="event.stopPropagation()"><div class="ovl" id="ovl"></div><div class="ovn" id="ovn"></div><div class="ovd" id="ovd"></div><button id="ovx">Đóng lại</button></div></div>
+<a class="zalo noprint" href="https://zalo.me/0931547687" target="_blank" rel="noopener noreferrer" title="Chat qua Zalo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="34" height="34"><path fill="#FFF" fill-rule="evenodd" d="M20,2C10.1,2,2,10.1,2,20s8.1,18,18,18s18-8.1,18-18S29.9,2,20,2z M29.1,23.3c0,1.2-0.5,2.3-1.4,3.1c-0.9,0.8-2.1,1.2-3.3,1.2H14.7c-0.8,0-1.6-0.2-2.3-0.6l-5.1,1.8c-0.4,0.1-0.8,0-1.1-0.2c-0.3-0.2-0.5-0.6-0.5-1l0.6-5.4c-0.8-1-1.3-2.3-1.3-3.7c0-3.3,2.7-6,6-6h13.1c1.2,0,2.4,0.4,3.3,1.2c0.9,0.8,1.4,2,1.4,3.1V23.3z"/></svg></a>
+<script>
+const $=id=>document.getElementById(id);
+const N={
+1:{t:"Khởi đầu – tự chủ",e:"nhiều khởi đầu mới và quyết định quan trọng; dễ cắt duyên với điều cũ và phải đứng ra tự chịu trách nhiệm",w:"được tự quyết và khẳng định bản sắc riêng",p:"khởi tạo – cắt duyên – đổi hành trình",up:"chủ động, dám bắt đầu",dn:"cô lập, cứng đầu",a:"Chọn một mục tiêu của riêng mình và hành động ngay trong 30 ngày đầu, không chờ ai cho phép."},
+2:{t:"Cảm xúc – hợp tác",e:"quan hệ 1:1, hợp tác và những hiểu lầm cảm xúc trở thành tâm điểm; trực giác tăng nhưng dễ tổn thương hơn",w:"được kết nối, thấu hiểu và cảm thấy an toàn",p:"nhạy cảm tăng – quan hệ dễ rạn nứt",up:"đồng hành, thấu cảm",dn:"phụ thuộc, nhạy cảm quá mức",a:"Nói rõ nhu cầu cảm xúc bằng lời và đặt ranh giới trước khi hiểu lầm tích tụ."},
+3:{t:"Giao tiếp – sáng tạo",e:"nói, viết, trình bày nhiều hơn; điều ẩn giấu bị đẩy lên bề mặt, mở ra cơ hội sáng tạo và học tập",w:"được thể hiện bản thân và được lắng nghe",p:"sóng giao tiếp – sự thật bộc lộ",up:"sáng tạo, truyền cảm hứng",dn:"phát ngôn bốc đồng, phân tán",a:"Viết hoặc tạo nội dung đều đặn; cân nhắc lời nói trước khi gửi đi."},
+4:{t:"Kỷ luật – nền móng",e:"công việc nhiều, deadline và những cuộc kiểm tra nền móng; điều lỏng lẻo sẽ bị lộ ra",w:"sự ổn định và trật tự",p:"áp lực – kiểm tra nền móng",up:"bền bỉ, có hệ thống",dn:"cứng nhắc, kiểm soát quá mức",a:"Lập hệ thống lịch, ngân sách, quy trình và rà soát mỗi tuần một lần."},
+5:{t:"Thay đổi – tự do",e:"môi trường, công việc hoặc quan hệ dễ đổi hướng; có di chuyển, du lịch, rời bỏ điều đã lỗi thời",w:"tự do, trải nghiệm mới và thoát khỏi ràng buộc",p:"biến động – phá vỡ – giải phóng",up:"linh hoạt, tự do",dn:"hỗn loạn, bốc đồng",a:"Thử hướng mới ở quy mô nhỏ trước; thay đổi có kế hoạch thay vì bốc đồng."},
+6:{t:"Gia đình – chữa lành",e:"chuyện gia đình, tình cảm và trách nhiệm chăm sóc trồi lên; có hòa giải, cưới hỏi hoặc việc còn dang dở",w:"được yêu thương và có tổ ấm hài hòa",p:"gia đình – nghiệp tình cảm trồi lên",up:"yêu thương, che chở",dn:"ôm đồm, hy sinh quá mức",a:"Dành thời gian chất lượng cho người thân; học nói không với trách nhiệm không thuộc về mình."},
+7:{t:"Nội tâm – trí tuệ",e:"nhịp sống chậm lại, có lúc cô đơn; những việc ngoài ý muốn đẩy bạn nhìn vào bên trong và học sâu",w:"hiểu chân lý và có bình yên nội tâm",p:"hành – soi chiếu – thức tỉnh",up:"trí tuệ, sâu sắc",dn:"nghi ngờ, thu mình",a:"Dành thời gian yên tĩnh mỗi ngày, học một chuyên môn hoặc thực hành tĩnh tâm; tránh ép bản thân tạo kết quả lớn."},
+8:{t:"Quyền lực – nguồn lực – thành tựu",e:"công việc, tài chính, pháp lý dồn dập, đồng thời đời sống tình cảm, tinh thần và niềm tin cũng bị đặt lên bàn cân; bạn ở vai người chịu trách nhiệm cuối cùng",w:"thành tựu, vị thế và sự vững vàng của mọi nguồn lực: vật chất, tình cảm, tinh thần",p:"công việc, tài chính và nhiều mặt đời sống cùng dồn dập",up:"quyền lực đúng cách, hiệu quả",dn:"kiểm soát, ham quyền lực",a:"Đo lường mọi nguồn lực (tiền, sức khỏe, thời gian, các mối quan hệ) theo mục tiêu từng quý; ủy quyền thay vì ôm hết."},
+9:{t:"Buông xả – kết thúc",e:"kết thúc, chia tay, chuyển nhà hoặc đổi việc; dọn sạch để mở chu kỳ mới",w:"ý nghĩa và sự trọn vẹn",p:"kết thúc – chuyển đổi – giải nghiệp",up:"buông xả, bao dung",dn:"đổ vỡ, níu kéo",a:"Lập danh sách thứ giữ và thứ buông; khép lại trọn vẹn một việc dang dở."}};
+const P={1:["Tự chủ – độc lập (sống cho mình)","quyết đoán, định hướng, xây bản sắc và sự tự tin"],2:["Hợp tác – quan hệ 1:1 (sống cùng một người)","giao tiếp, quản trị cảm xúc, cân bằng giữa cái tôi và người khác"],3:["Cộng đồng – dẫn dắt (sống cho cộng đồng)","lãnh đạo, tạo ảnh hưởng và dám cống hiến"]};
+const CF=[[2,7,"Cảm xúc ↔ Lý trí: nhạy cảm muốn gần gũi nhưng đầu óc muốn phân tích, rút lui"],[5,4,"Mong muốn ↔ Hành động: muốn tự do nhưng bị khuôn khổ, kỷ luật giữ lại"],[5,8,"Tự do ↔ Trách nhiệm: muốn thoát ra nhưng gánh nặng tài chính – công việc níu lại"],[5,6,"Tự do ↔ Gắn kết: muốn đi nhưng gia đình, tình cảm kéo về"],[9,8,"Trực giác ↔ Khuôn mẫu: tầm nhìn rộng nhưng vướng vào cấu trúc vật chất"]];
+const TIER=[["Tâm lý",[2,5,6,7]],["Hành vi",[1,4,5,8]],["Linh hồn",[7,8,9]]];
+// ---- công thức gốc ----
+const norm=s=>s.replace(/Đ/g,"D").replace(/đ/g,"d").normalize("NFD").replace(/[\u0300-\u036f]/g,"").trim().toUpperCase();
+function red(v){v=Math.abs(v);while(v>9){if(v==11||v==22||v==33)break;v=String(v).split("").reduce((a,c)=>a+ +c,0)}return v}
+function r9(v){while(v>9)v=String(v).split("").reduce((a,c)=>a+ +c,0);return v}
+const toS=n=>n==11?2:n==22?4:n==33?6:n>9?red(n):n;
+const cv=c=>{const k=c.charCodeAt(0);return k>=65&&k<=90?(k-65)%9+1:0};
+function linhHon(s){const V="AEIOU",L={A:1,E:5,I:9,O:6,U:3,Y:7};let t=0;for(let i=0;i<s.length;i++){const c=s[i];if(V.includes(c))t+=L[c];else if(c=="Y"){const p=i>0?s[i-1]:" ",n=i<s.length-1?s[i+1]:" ";if(!V.includes(p)&&!V.includes(n))t+=7}}return red(t)}
+const suMenh=s=>red([...s].reduce((a,c)=>a+cv(c),0));
+function nhanCach(s){const V="AEIOU";let t=0;for(let i=0;i<s.length;i++){const c=s[i];if(c<"A"||c>"Z"||V.includes(c))continue;if(c=="Y"){const p=i>0?s[i-1]:" ",n=i<s.length-1?s[i+1]:" ";if(!V.includes(p)&&!V.includes(n))continue}t+=cv(c)}return red(t)}
+function pyramid(rD,rM,rY,scd){
+ const f=v=>v==11?"11/2":v==22?"22/4":v==33?"33/6":""+v;
+ const c1=red(rM+rD),c2=red(rD+rY),c3=red(toS(c1)+toS(c2)),c4=red(rM+rY);
+ const t1=Math.abs(toS(rM)-toS(rD)),t2=Math.abs(toS(rD)-toS(rY)),t3=Math.abs(toS(t1)-toS(t2)),t4=Math.abs(toS(rM)-toS(rY));
+ const a=36-toS(scd);
+ return [[c1,t1,a],[c2,t2,a+9],[c3,t3,a+18],[c4,t4,a+27]].map((x,i)=>({ten:"Chặng "+(i+1),dinh:f(x[0]),dn:toS(x[0]),tt:x[1],age:x[2]}));
+}
+function seqs(words){return words.map(w=>{const q=[];for(const c of w){const v=cv(c);for(let j=0;j<v;j++)q.push(v)}return q})}
+const dev=(sq,i)=>sq.map(q=>q.length?q[(i-1)%q.length]:0).filter(Boolean);
+function ncn(rD,rM,Y){return r9(rD+rM+red(Y))}
+// ---- tính toàn bộ ----
+function build(name,d,m,y,Y){
+ const s=norm(name),words=s.split(/\s+/).filter(Boolean),rD=red(d),rM=red(m),rY=red(y);
+ const lh=linhHon(s),sm=suMenh(s),nc=nhanCach(s),dd=red(rD+rM+rY),pyr=pyramid(rD,rM,rY,dd),sq=seqs(words);
+ return{s,words,rD,rM,rY,lh,sm,nc,dd,pyr,sq,d,m,y,Y,name:name.toUpperCase()};
+}
+function chang(D,Y){const age=Y-D.y,a=D.pyr[0].age;const i=age<=a?0:age<=a+9?1:age<=a+18?2:3;return{i,c:D.pyr[i],age}}
+function info(D,Y){
+ const i=Y-D.y,dv=dev(D.sq,i),sum=dv.reduce((a,b)=>a+b,0),k=sum<10?1:Math.min(3,Math.floor(sum/10));
+ return{Y,i,dv,sum,k,n:ncn(D.rD,D.rM,Y)};
+}
+// ---- luận giải ----
+const X={
+1:{y:"Năm nay là tiếng gọi bắt đầu: bạn được mời rời chỗ quen thuộc để tự viết một trang mới bằng chính quyết định của mình.",c:"Bài học khó nhất là dám tin vào bản thân, tự lên tiếng và tự chịu trách nhiệm về lựa chọn của mình thay vì chờ được cho phép hay được công nhận.",o:"mở một hướng đi riêng, nhận vai trò dẫn đầu hoặc khởi động dự án mang dấu ấn cá nhân",v:"người chờ đợi thành người dám tự quyết",dom:"đòi hỏi bạn tự đứng ra quyết định và chịu trách nhiệm về hướng đi của mình"},
+2:{y:"Năm nay trái tim bạn mở rộng hơn: những cuộc gặp, sự đồng hành và cả những hiểu lầm mong manh sẽ dạy bạn nghệ thuật ở bên cạnh người khác.",c:"Bài học khó nhất là mở lòng mà không đánh mất mình: đủ nhạy cảm để thấu hiểu nhưng đủ vững để không bị cuốn theo cảm xúc của người khác.",o:"xây những quan hệ hợp tác bền vững và kết nối chân thành",v:"người dễ tổn thương thành người thấu cảm vững vàng",dom:"cần sự hợp tác, lắng nghe và tinh tế trong từng cuộc trao đổi"},
+3:{y:"Năm nay tiếng nói của bạn được thắp sáng: điều bạn nghĩ, viết và chia sẻ có sức lan tỏa hơn bạn tưởng.",c:"Bài học khó nhất là nói ra sự thật của mình một cách chân thành, không giấu mình nhưng cũng không để lời nói làm tổn thương.",o:"làm chủ tiếng nói của mình qua viết lách, giảng dạy, truyền thông hoặc sáng tạo",v:"người giấu mình thành người nói thật bằng sự tử tế",dom:"cần bạn diễn đạt rõ ràng, chân thật và tận dụng sức hút giao tiếp"},
+4:{y:"Năm nay cuộc sống đặt lên bàn những viên gạch nền móng: kỷ luật, cấu trúc và sự kiên trì sẽ quyết định bạn đứng vững đến đâu.",c:"Bài học khó nhất là kiên nhẫn xây từng viên gạch, chấp nhận kỷ luật và cấu trúc thay vì tìm lối tắt.",o:"dựng hệ thống, quy trình và nền tảng vững cho nhiều năm sau",v:"người làm việc rời rạc thành người xây nền móng có hệ thống",dom:"đòi hỏi kỷ luật, quy trình và sự cẩn trọng trong từng chi tiết"},
+5:{y:"Năm nay gió đổi chiều: những cánh cửa mới mở ra, còn những điều đã hết hạn tự khắc buông tay bạn.",c:"Bài học khó nhất là tự do mà vẫn có định hướng: thay đổi vì mình thật sự cần chứ không phải để chạy trốn.",o:"thử nghiệm môi trường, nghề nghiệp hoặc cách sống mới đúng thời điểm",v:"người bốc đồng thành người thay đổi có định hướng",dom:"dễ có thay đổi, di chuyển hoặc đổi hướng ngoài dự kiến"},
+6:{y:"Năm nay mái nhà và trái tim ở vị trí trung tâm: yêu thương, chăm sóc và trách nhiệm kéo bạn về với những điều quan trọng nhất.",c:"Bài học khó nhất là yêu thương mà không ôm đồm, biết giữ ranh giới giữa quan tâm và gánh thay người khác.",o:"hàn gắn gia đình, xây tổ ấm hài hòa và nuôi dưỡng con người quanh mình",v:"người gánh vác tất cả thành người yêu thương có ranh giới",dom:"đặt trách nhiệm, sự chăm sóc và hài hòa lên hàng đầu"},
+7:{y:"Năm nay nhịp sống chậm lại để bạn nhìn sâu hơn: im lặng, học hỏi và soi chiếu trở thành người thầy của bạn.",c:"Bài học khó nhất là ở lại với chính mình trong im lặng, tin vào chiều sâu bên trong và dám nhờ người khác khi cần.",o:"đào sâu chuyên môn, nghiên cứu và hình thành tư duy riêng",v:"người suy nghĩ quá nhiều thành người có chiều sâu và biết hành động",dom:"cần thời gian nghiên cứu, suy ngẫm trước khi quyết định"},
+8:{y:"Năm nay bạn được trao quyền cầm lái nhiều mặt của đời mình: công việc, tiền bạc, vị thế, nhưng cũng cả tình cảm, sức khỏe tinh thần và niềm tin sống. Quyền lực đi cùng trách nhiệm tương xứng.",c:"Bài học khó nhất là cầm quyền lực và nguồn lực mà vẫn giữ được sự khiêm tốn, không để thành tích hay vật chất định nghĩa giá trị của mình, và không để mặt nào của đời sống bị bỏ rơi.",o:"mở rộng quy mô công việc, quản lý mọi nguồn lực (vật chất, tình cảm, tinh thần) và nâng vị thế một cách cân bằng",v:"người kiểm soát mọi việc thành người lãnh đạo biết trao quyền",dom:"dồn nhiều trọng trách và những quyết định lớn về nguồn lực, vị thế, cả bên ngoài lẫn bên trong"},
+9:{y:"Năm nay là những trang cuối của một cuốn sách: bạn khép lại, tha thứ và buông xả để chuẩn bị chỗ cho chương mới.",c:"Bài học khó nhất là buông tay đúng lúc: để mọi thứ khép lại mà không níu kéo, không oán trách.",o:"dọn sạch điều cũ, chia sẻ kinh nghiệm và để lại giá trị cho người khác",v:"người níu kéo thành người buông xả trọn vẹn",dom:"đang khép lại một giai đoạn và buông những điều không còn phù hợp"}};
+for(const k in X)Object.assign(N[k],X[k]);
+const DOM=[["Công việc",{8:"trọng trách tăng lên, bạn có thể được giao điều hành một đội ngũ hoặc một mảng việc lớn hơn",4:"khối lượng việc đều đặn, có deadline và những lần kiểm tra; quy trình chặt chẽ sẽ cứu bạn",1:"có cơ hội tự khởi xướng một dự án hoặc nhận vai trò dẫn đầu",3:"trình bày, giao tiếp và sáng tạo nội dung đưa bạn vào tầm nhìn của nhiều người",5:"dễ đổi vị trí, đổi môi trường hoặc đổi hướng làm việc"}],["Tài chính",{8:"có những quyết định lớn về tiền bạc, tài sản hoặc nguồn lực vật chất; hãy tính kỹ rủi ro trước khi mở rộng",4:"thời điểm tốt để lập ngân sách, siết kỷ luật chi tiêu và xây nền tài chính vững",5:"thu chi có thể biến động, nên giữ một quỹ dự phòng",9:"nên khép lại khoản cũ, dọn nợ hoặc cắt những khoản chi không còn cần thiết"}],["Pháp lý và đạo đức",{8:"hợp đồng, giấy tờ, tranh chấp hoặc những điều khoản ràng buộc dễ xuất hiện; hãy làm đúng, rõ ràng và minh bạch từ đầu để không phải trả giá về sau"}],["Gia đình",{8:"gia đình cần bạn đứng ra gánh vác và quyết định những việc lớn; điều quan trọng là quyền lực trong nhà đi cùng sự tôn trọng chứ không phải áp đặt",6:"trách nhiệm chăm sóc người thân tăng lên, nhiều việc nhà cần bạn đứng ra",2:"sự gắn kết 1:1 với người thương được đặt lên hàng đầu, cần lắng nghe và nói rõ nhu cầu",9:"có thể hóa giải một điều dang dở trong gia đình bằng sự tha thứ",7:"bạn cần những khoảng lặng riêng nhưng vẫn phải giữ sợi dây kết nối"}],["Các mối quan hệ",{8:"quan hệ được thử bằng quyền lực, lợi ích và sự cân bằng cho – nhận; bạn nhận ra ai thật sự đứng cùng mình khi bạn có vị thế",2:"có người đồng hành hoặc đối tác đến gần, cần sự tinh tế để tránh hiểu lầm",3:"vòng giao tiếp mở rộng, lời nói của bạn có sức nặng hơn thường lệ",6:"bạn dễ ở vai người che chở, hòa giải trong nhóm",9:"đến lúc sàng lọc, giữ người đáng giữ và nhẹ nhàng rời xa người đã hết duyên",5:"có những gương mặt mới xuất hiện, vòng tròn quen biết thay đổi"}],["Đời sống nội tâm",{8:"nguồn lực tinh thần và niềm tin của bạn được thử thách: bạn có đủ vững bên trong để gánh phần việc lớn bên ngoài hay không, nhiều người cảm thấy cần một điểm tựa tâm linh để giữ thăng bằng",7:"nhu cầu tĩnh lặng, học sâu và nhìn lại động cơ thật sự của mình tăng rõ rệt",9:"bạn đang chữa lành và buông bớt những điều cũ còn nặng trong lòng",2:"cảm xúc nhạy hơn, bạn cần tự chăm sóc mình dịu dàng hơn"}],["Bản lĩnh cá nhân",{1:"sẽ có tình huống buộc bạn tự quyết và chịu trách nhiệm về lựa chọn của mình",5:"bạn được mời bước ra khỏi vùng quen thuộc và thử cách làm mới",3:"bạn cần dám nói thật quan điểm của mình, bằng sự chân thành"}]];
+let ROLE="user",LAST=null;const PIN="admin123";
+const lc=n=>N[n].t.toLowerCase(),L=x=>`<li>${x}</li>`;
+const AD={1:["dẫn đầu, tự chủ, quyết đoán","cố chấp, đơn độc, tự làm khó mình"],2:["đồng cảm, hòa hợp, tinh tế","dễ tổn thương, lệ thuộc cảm xúc, thiếu ranh giới"],3:["sáng tạo, vui tươi, giao tiếp mạnh","nói nhiều, loạn ý, thiếu tập trung, lời nói quá thẳng dễ gây hiểu lầm và tổn thương người khác"],4:["kỷ luật, chắc chắn, nền tảng vững","bảo thủ, khô khan, tự giam mình trong khuôn"],5:["linh hoạt, mở rộng, dám thử, thay đổi đúng lúc","bốc đồng, bất ổn, thiếu nhất quán, thay đổi quá nhanh"],6:["yêu thương, trách nhiệm, gia đình, chữa lành","hy sinh quá mức, kiểm soát cảm xúc, gánh nặng người khác"],7:["chiêm nghiệm, hiểu sâu, nhìn xuyên bản chất","suy nghĩ quá nhiều, cô lập nội tâm, hoài nghi cuộc đời"],8:["quyền lực, vật chất, trách nhiệm, lãnh đạo thực tế","áp lực, tham vọng quá mức, kiệt sức, cạnh tranh gay gắt"],9:["giải phóng, kết thúc đẹp, tha thứ, nhận ra ý nghĩa","mất mát, đổ vỡ, cảm giác mỏi mệt cuối chu kỳ"]};
+for(const k in AD){N[k].up=AD[k][0];N[k].dn=AD[k][1]}
+const MSG={"1": ["không đo bằng việc bạn xin được gì, mà bằng việc bạn dám bắt đầu điều gì bằng chính quyết định của mình", "Người dám bắt đầu đã đi được nửa chặng đường."], "2": ["không đo bằng số người ở bên bạn, mà bằng chất lượng sự thấu hiểu bạn trao đi và nhận lại", "Một mối quan hệ tử tế bắt đầu từ việc lắng nghe đủ lâu."], "3": ["không đo bằng việc bạn nói được bao nhiêu, mà bằng việc bạn dám nói thật và nói bằng sự ấm áp", "Lời chân thật, nói đúng lúc, có sức chữa lành hơn mọi lời hoa mỹ."], "4": ["không đo bằng tốc độ, mà bằng độ vững của những nền móng bạn kiên nhẫn đặt xuống", "Mỗi viên gạch đặt đúng chỗ hôm nay là mái nhà bạn trú ngụ mai sau."], "5": ["không đo bằng số thứ bạn đổi được, mà bằng việc bạn đổi đúng điều cần đổi", "Tự do thật sự là biết mình đang bước đi vì điều gì."], "6": ["không đo bằng việc bạn gánh được bao nhiêu, mà bằng việc bạn yêu thương mà vẫn giữ được mình", "Chăm sóc người khác bắt đầu từ một trái tim không cạn kiệt."], "7": ["không đo bằng kết quả bên ngoài, mà bằng độ sâu của những điều bạn hiểu ra về chính mình", "Những câu trả lời quan trọng nhất thường nằm trong im lặng."], "8": ["không đo bằng việc bạn đạt được bao nhiêu, mà bằng cách bạn dùng quyền lực và mọi nguồn lực mình đang có: thời gian, tiền bạc, tình cảm và niềm tin", "Sức mạnh bền vững là sức mạnh biết nâng đỡ người khác."], "9": ["không đo bằng những gì bạn giữ lại, mà bằng sự nhẹ nhõm khi bạn buông đúng điều cần buông", "Có kết thúc trọn vẹn thì mới có khởi đầu thật sự."]},NXT={"1": "Năm sau mở ra một khởi đầu mới, nên hãy khép gọn việc cũ trước khi bước qua.", "2": "Năm sau nghiêng về quan hệ và sự đồng hành, hãy chuẩn bị lòng mình để biết lắng nghe.", "3": "Năm sau là lúc tiếng nói của bạn cần được cất lên, hãy gom sẵn điều muốn nói.", "4": "Năm sau đòi hỏi nền móng chắc chắn, hãy bắt đầu sắp xếp mọi thứ từ cuối năm nay.", "5": "Năm sau nhiều chuyển động, hãy chừa cho mình một khoảng dự phòng để linh hoạt.", "6": "Năm sau hướng về gia đình và tổ ấm, hãy dành thời gian cho người thân ngay từ bây giờ.", "7": "Năm sau chậm lại để nhìn sâu, nên hãy hoàn thành những việc lớn trước khi vào mùa tĩnh lặng.", "8": "Năm sau dồn nhiều trọng trách, từ công việc, tài chính đến cả đời sống tình cảm và tinh thần, hãy chuẩn bị sức khỏe và kế hoạch từ sớm.", "9": "Năm sau là mùa buông xả, hãy bắt đầu phân loại điều cần giữ và điều nên rời đi."};
+const IND=[5,7,9],LUCT={5:"biến động – xoay hướng",7:"soi chiếu – lộ sự thật",9:"kết thúc – đóng chu kỳ"},RPT={5:"biến động gấp đôi",7:"soi chiếu rất sâu, dễ khủng hoảng nội tâm",9:"kết thúc toàn diện"};
+const RT={dd:{1:"bạn sinh ra để đi đầu, quen tự quyết và tự đứng bằng đôi chân của mình",2:"bạn nhạy cảm với con người, giỏi lắng nghe và tìm thấy sức mạnh trong sự kết nối",3:"bạn có khiếu diễn đạt và sáng tạo, càng nói thật lòng mình thì càng tỏa sáng",4:"bạn coi trọng sự chắc chắn, làm việc có nề nếp và xây mọi thứ từng bước vững vàng",5:"bạn yêu tự do, thích trải nghiệm và luôn cần không gian để thay đổi, khám phá",6:"bạn giàu tình thương, sống vì gia đình và người thân, luôn muốn chăm lo cho tổ ấm",7:"bạn thích nhìn sâu vào bản chất, cần những khoảng lặng để suy ngẫm và tìm câu trả lời cho chính mình",8:"bạn có tố chất lãnh đạo và khả năng quản lý nguồn lực, nhận trách nhiệm lớn một cách tự nhiên",9:"bạn có tấm lòng rộng mở, nhìn đời bằng sự bao dung và hay nghĩ cho điều lớn hơn bản thân"},
+nc:{1:"một người chủ động, dứt khoát và dám đi trước",2:"sự dịu dàng, tinh tế và dễ gần",3:"sự duyên dáng, vui vẻ và cuốn hút khi trò chuyện",4:"sự đáng tin, nghiêm túc và có nguyên tắc",5:"nét năng động, phóng khoáng và linh hoạt",6:"sự ấm áp, chu đáo và giàu trách nhiệm",7:"vẻ điềm tĩnh, sâu sắc và có phần khó đoán",8:"phong thái vững vàng, có uy và đáng nể",9:"sự rộng lượng, nhân hậu và có chiều sâu"},
+sm:{1:"học cách làm chủ cuộc đời mình và dẫn đường cho người khác",2:"gắn kết, hòa giải và làm cầu nối giữa con người với nhau",3:"dùng tiếng nói và sự sáng tạo để truyền cảm hứng",4:"xây nền móng vững chắc để bản thân và người khác có thể dựa vào",5:"dám thay đổi và mở ra những hướng đi mới",6:"yêu thương, chăm sóc và chữa lành",7:"tìm hiểu chân lý và trao lại trí tuệ cho đời",8:"dùng quyền lực và nguồn lực một cách chính trực để nâng đỡ người khác",9:"buông xả, tha thứ và phụng sự điều lớn hơn chính mình"},
+cd:{1:"nơi bạn được rèn để tự lập và dám bắt đầu",2:"nơi các mối quan hệ và sự hợp tác là bài học trung tâm",3:"nơi bạn học cách thể hiện mình và giao tiếp",4:"nơi bạn xây nền móng và làm việc có kỷ luật",5:"nơi nhiều thay đổi và trải nghiệm mới liên tục xuất hiện",6:"nơi gia đình và trách nhiệm chăm sóc chiếm vị trí lớn",7:"nơi bạn quay vào trong, học sâu và tìm ý nghĩa",8:"nơi công việc, vị thế và nguồn lực được đặt lên vai bạn",9:"nơi bạn dần buông, khép lại điều cũ và hướng về những giá trị lớn hơn"}};
+const STG={1:"một khởi đầu mới đang hình thành, bạn có cơ hội tự quyết điều quan trọng và nhẹ nhàng khép lại điều đã cũ",2:"tình cảm và sự hợp tác trở thành điểm sáng; hãy nói rõ điều mình cần để những hiểu lầm nhỏ không kịp lớn lên",3:"tiếng nói và sự sáng tạo của bạn được đánh thức, rất hợp để học hỏi, viết, trình bày; hãy chọn lời ấm áp cho những điều khó nói",4:"nhịp làm việc đều và chắc, kỷ luật giúp bạn đặt nền móng; việc có thể nhiều nhưng đáng giá",5:"nhiều thay đổi và cơ hội mới mở ra, như đổi việc, đi xa hay gặp người mới; hãy linh hoạt và chừa chỗ dự phòng",6:"gia đình và người thân gần bạn hơn, đây là mùa của hòa giải, sum vầy và chăm sóc lẫn nhau",7:"nhịp sống chậm lại để bạn lắng nghe nội tâm; khoảng lặng này hợp để học sâu, tĩnh tâm và nhìn rõ điều thật sự quan trọng",8:"công việc, tài chính và các vấn đề pháp lý cần bạn chú tâm; hãy làm đúng, rõ ràng và giữ cân bằng giữa vật chất, tình cảm và tinh thần",9:"một chu kỳ khép lại nhẹ nhàng: buông điều cũ, sắp xếp lại các mối quan hệ, và có thể đổi nơi ở hoặc công việc để đón điều mới"};
+const SH={1:"khởi đầu",2:"tình cảm",3:"giao tiếp",4:"kỷ luật",5:"tự do",6:"gia đình",7:"nội tâm",8:"quyền lực – nguồn lực",9:"buông xả"};
+const EV={1:"bắt đầu mới, cắt duyên cũ, quyết định quan trọng",2:"tình yêu, hợp tác, xung đột do hiểu lầm",3:"mâu thuẫn lời nói, cơ hội sáng tạo, học tập",4:"công việc nhiều, deadline, kiểm tra",5:"du lịch, chuyển việc, thay đổi quan hệ",6:"hòa giải, cưới hỏi, trách nhiệm cha mẹ",7:"cô đơn, trì trệ, học tâm linh, khám phá nội tâm",8:"công việc, tài chính, pháp lý, sự cân bằng giữa vật chất – tình cảm – tinh thần",9:"chia tay, kết thúc việc cũ, chuyển nhà"};
+const TH={1:"sợ làm chủ, sợ bắt đầu, sợ đứng một mình",2:"sợ bị từ chối, sợ mâu thuẫn",3:"ngại nói thật, sợ lời mình làm tổn thương hoặc bị phán xét",4:"sợ mất kiểm soát nên dễ cứng nhắc, sợ nền móng lung lay",5:"sợ thay đổi nhưng lại hành động bốc đồng",6:"sợ phụ lòng người thân nên dễ ôm đồm trách nhiệm",7:"sợ sai, sợ thiếu tri thức, sợ bị lộ điểm yếu",8:"sợ thất bại về vật chất, sợ không đủ sức gánh trách nhiệm"};
+
+const TH2={1:["sợ làm chủ, sợ bắt đầu, sợ đứng một mình","ôm hết quyền quyết định, áp đặt và cố chấp, không chịu nghe ai"],2:["sợ bị từ chối, sợ mâu thuẫn nên nín nhịn mọi thứ","quá nhạy cảm, hay giận hờn và đòi người khác phải tự hiểu mình"],3:["ngại nói thật, sợ lời mình làm tổn thương hoặc bị phán xét","nói quá thẳng, lời lẽ sát thương mạnh, dễ gây hiểu lầm và làm tổn thương người khác"],4:["sợ nền móng lung lay nên giữ khư khư, ngại thay đổi","kiểm soát và đòi hỏi quá mức, khắt khe với cả mình lẫn người khác"],5:["sợ thay đổi, bám vào điều quen thuộc dù đã chật","bốc đồng, đổi hướng liên tục, thiếu sự cam kết"],6:["sợ phụ lòng người thân nên dễ ôm đồm và hy sinh quá mức","can thiệp, kiểm soát cuộc sống người thân vì lo quá, rồi mong họ đền đáp"],7:["sợ sai, sợ thiếu tri thức, sợ bị lộ điểm yếu nên thu mình","hoài nghi, lạnh lùng, tự cho mình biết hơn nên khép cửa với người khác"],8:["sợ thất bại về vật chất, sợ không đủ sức gánh trách nhiệm","tham vọng quá mức, ham quyền lực và kiểm soát, lấn át người khác"]};
+const VAI={1:{v:"Sống cho mình – tự đứng",d:"Cuộc đời bắt bạn tự đứng: tự quyết, tự chịu trách nhiệm, tự đối diện hệ quả. Năm này không cho dựa vào ai quá lâu; nếu trốn tránh, bạn sẽ mệt, va chạm và dễ bị cô lập. Đây không phải năm xấu mà là năm định hình bản lĩnh.",ctx:"trong hành trình tự đứng và tự quyết",ev:"mất chỗ dựa, phải tự làm hoặc buộc phải trưởng thành sớm"},2:{v:"Sống cùng một người – học làm người cùng người",d:"Năm này bạn không thể sống một mình: cuộc đời kéo bạn vào quan hệ, cảm xúc nhạy hơn, bài học nằm ở giao tiếp và ranh giới. Bạn không thể trốn vào cô độc, nhưng cũng không được hòa tan vào người khác.",ctx:"ngay trong quan hệ với người khác",ev:"yêu, cưới, chia tay, hợp tác, xung đột hoặc chuyện gia đình trồi lên"},3:{v:"Sống cho cộng đồng – vai diễn của linh hồn",d:"Bạn không còn sống riêng cho mình: vai trò xã hội tăng, ảnh hưởng lan rộng, quyết định của bạn chạm tới người khác. Nếu trốn tránh, cơ hội sẽ trôi qua hoặc áp lực dồn nén.",ctx:"ở tầm cộng đồng, nơi bạn phải xuất hiện, ảnh hưởng và chịu trách nhiệm lớn hơn",ev:"đứng trước đám đông, mở dự án lớn, dẫn dắt, giảng dạy hoặc quản lý"}};
+const CMB={"4-5":"thay đổi trong khuôn khổ","3-2":"bài học quan hệ và giao tiếp","7-9":"buông xả nghiệp cũ","1-1":"khởi động một chu kỳ mới","3-7":"chiêm nghiệm ngay trong các mối quan hệ"};
+const CF3=CF.concat([[8,6,"Áp lực ↔ Chăm sóc: muốn đạt thành tựu nhưng phải cân bằng trách nhiệm gia đình và con người"],[1,4,"Tự chủ ↔ Kỷ luật: ngại đứng ra làm chủ nhưng năm đòi bạn phải đứng vững"],[8,7,"Hành động ↔ Suy ngẫm: muốn tạo kết quả nhưng bên trong cần thời gian chiêm nghiệm"],[1,6,"Tự quyết ↔ Trách nhiệm: muốn đi đường riêng nhưng vẫn có gia đình, tập thể phía sau"],[7,6,"Không gian riêng ↔ Kết nối: cần ở một mình nhưng cũng phải giữ sợi dây trách nhiệm"],[9,1,"Buông xả ↔ Khởi đầu: đang khép một vòng cũ mà chưa dám mở vòng mới"]]);
+function essay(D,Y){
+ const A=ROLE=="admin",B=t=>A?`<p class="cs">Căn cứ: ${t}</p>`:"";let hc=0;const H=t=>(A?(++hc)+". ":"")+t;
+ const I=info(D,Y),ch=chang(D,Y),pv=info(D,Y-1),nx=info(D,Y+1),n=I.n,tt=toS(ch.c.tt),cd=ch.c.dn,kk=I.k,V=VAI[kk];
+ const dd=toS(D.dd),lh=toS(D.lh),sm=toS(D.sm),nc=toS(D.nc)||toS(D.dd),uniq=a=>[...new Set(a)];
+ const lay=[["Năm cá nhân",n],...I.dv.map(x=>["Phát triển",x]),["Đường đời",dd],["Linh hồn",lh],["Sứ mệnh",sm],["Chặng",cd],["Thử thách",tt]].filter(x=>x[1]>0);
+ const g={};lay.forEach(([a,b])=>(g[b]=g[b]||[]).push(a));
+ const gx=Object.keys(g).map(Number).filter(x=>g[x].length>=2).sort((a,b)=>g[b].length-g[a].length);
+ const sc={},ct={};const add=(x,w,lb)=>{if(x>=1){sc[x]=(sc[x]||0)+w;(ct[lb]=ct[lb]||{})[x]=((ct[lb]||{})[x]||0)+w}};
+ add(n,35,"Năm cá nhân");I.dv.forEach(x=>add(x,30/I.dv.length,"Chỉ số phát triển"));add(cd,15,"Chặng");add(tt,10,"Thử thách");add(lh,5,"Linh hồn");add(nc,5,"Nhân cách");
+ const OUTW=[1,3,5,8],INNW=[2,4,6,7,9],tt0=tt;
+ const thx=(()=>{if(!TH2[tt0])return null;let o=0,q=0;for(let x=1;x<=9;x++){const v=(sc[x]||0)-(x==tt0?10:0);if(OUTW.includes(x))o+=v;else q+=v}
+  const dir=o>q*1.25?"x":q>o*1.25?"w":"b",[w,x]=TH2[tt0];
+  return{o,q,dir,w,x,two:`thách thức này có hai mặt: một là ${w}; mặt còn lại là ${x}`,short:dir=="w"?w:dir=="x"?x:`${w}, hoặc ngược lại là ${x}`,
+   lean:dir=="w"?`Đặt cạnh các chỉ số còn lại trong hồ sơ, bạn nghiêng nhiều hơn về mặt thứ nhất, tức là khi áp lực đến, bạn dễ thu mình lại.`:dir=="x"?`Đặt cạnh các chỉ số còn lại trong hồ sơ, bạn nghiêng nhiều hơn về mặt thứ hai, tức là khi áp lực đến, bạn dễ phản ứng quá mức.`:`Các chỉ số trong hồ sơ kéo bạn về cả hai phía, nên bạn có thể dao động: lúc thu mình, lúc thái quá, tùy hoàn cảnh và tâm trạng.`}})();
+ const rk=Object.keys(sc).map(Number).sort((a,b)=>sc[b]-sc[a]),main=rk[0];
+ const lastdv=I.dv.length?I.dv[I.dv.length-1]:0;
+ const subs=uniq([lastdv,sm,...rk]).filter(x=>x>=1&&x!=main).slice(0,2);
+ const subRole=x=>x==lastdv?"ngòi nổ khiến câu chuyện bùng lên":x==sm?"lớp hỗ trợ, đôi khi làm lệch cảm xúc":"năng lượng nhẹ hơn đi kèm";
+ const all=[n,...I.dv,cd,tt],cnt={};all.forEach(x=>cnt[x]=(cnt[x]||0)+1);
+ const rep=Object.keys(cnt).map(Number).filter(x=>cnt[x]>=2),pres=new Set(all);
+ const lyr=x=>[n==x&&"Năm cá nhân",I.dv.includes(x)&&"Bộ phát triển",cd==x&&"Chặng",tt==x&&"Thử thách"].filter(Boolean);
+ const tri=lyr(main).length>=2,lap=(I.dv.filter(x=>x==main).length+(n==main?1:0))>=2,chh=IND.includes(main)||IND.some(x=>pres.has(x)),dp=(cd==n||tt==n||main==cd||main==tt);
+ const cfs=CF3.filter(c=>pres.has(c[0])&&pres.has(c[1])).slice(0,4);
+ const tiers=TIER.map(([t,ns])=>{const h=ns.filter(x=>pres.has(x));return h.length?`${t} (${h.join(", ")})`:null}).filter(Boolean);
+ const pk=P[kk],chPrev=chang(D,Y-1).i,sig=[];
+ const inds=IND.filter(x=>pres.has(x));
+ if(inds.length)sig.push("Chỉ thị hóa có mặt: "+inds.map(x=>x+" ("+LUCT[x]+")").join("; ")+" – bài học không hời hợt.");
+ if(I.dv.includes(1))sig.push("Số 1 xuất hiện trong bộ phát triển: có sự kiện lớn.");
+ rep.forEach(x=>{if(x==5)sig.push("Số 5 lặp: mức 9/10 – nguy cơ hỗn loạn, rối trí; cơ hội đột phá lớn.");else if(x==7)sig.push("Số 7 lặp: hành kép, khủng hoảng và soi chiếu sâu.");else if(x==9)sig.push("Số 9 lặp: siêu kết thúc, chuyển hóa lớn.");else sig.push(`Số ${x} lặp ${cnt[x]} lần: ${lc(x)} được cộng hưởng, biên độ tăng.`)});
+ if(n==9&&I.dv.includes(9))sig.push("Năm 9 + phát triển 9: kết thúc toàn diện (10/10).");
+ if(cd==7&&pres.has(7)&&(n==7||I.dv.includes(7)))sig.push("Số 7 trùng chặng: khủng hoảng sâu, thức tỉnh mạnh (8/10).");
+ if(n==2&&kk==2)sig.push("Đỉnh 2x + năm 2: cảm xúc dễ vỡ bờ, thuận cho gắn kết, hôn nhân (7/10).");
+ if(pv.i>=1&&pv.k!=kk)sig.push(`Đỉnh cốt lõi đổi cấp (${pv.k}x → ${kk}x): năm chuyển vai trò.`);
+ if(chPrev!=ch.i)sig.push(`Bước sang Chặng ${ch.i+1}: năm chuyển cảnh.`);
+ if(n==9||n==1)sig.push("Giáp ranh năm 9 – năm 1: chu kỳ xoay.");
+ // đọc theo quan hệ giữa các số
+ const rel=[];
+ if(CMB[cd+"-"+n])rel.push(`Chặng hiện tại gặp năm này tạo nên: ${CMB[cd+"-"+n]}.`);
+ if(n==5&&I.dv.includes(4)&&I.dv.includes(8))rel.push("Đây là tự do trong áp lực, không phải sự tự do thoải mái.");
+ if(n==2&&tt==7)rel.push("Bạn muốn yêu thương nhưng bên trong lại nghi ngờ.");
+ if(n==7&&I.dv.filter(x=>x==8).length>=2)rel.push("Áp lực bên ngoài ép bạn soi lại chính mình.");
+ if(n==8&&I.dv.includes(4))rel.push("Áp lực mang tính cấu trúc: nhiều thứ phải sắp xếp, đo lường và chịu trách nhiệm.");
+ if(cd==n)rel.push("Năm cá nhân đồng pha với chặng nên bài học sâu hơn bình thường.");
+ if(tt==n)rel.push("Năm này kích hoạt đúng thách thức của bạn nên bài học đau hơn nhưng cũng đáng giá hơn.");
+ // 12 tháng
+ const MT={1:"Khởi đầu mới",2:"Tình cảm – hợp tác",3:"Giao tiếp – bộc lộ",4:"Nền tảng – kỷ luật",5:"Biến động",6:"Gia đình – trách nhiệm",7:"Nội tâm – soi chiếu",8:"Quyền lực – nguồn lực",9:"Kết thúc"};
+ const mrows=[...Array(12)].map((_,j)=>{const raw=n+j+1,e=(raw-1)%9+1,ci=IND.includes(e),yi=IND.includes(n),rp=e==n;let lv=0,why="";
+  if(ci&&(rp||yi)){lv=2;why=rp?`Năng lượng tháng trùng với cả năm: ${RPT[e]}.`:`Năm ${LUCT[n]} gặp tháng ${LUCT[e]}: hai lực chuyển hóa chồng nhau, khó né, buộc phải chuyển động.`}
+  else if(ci){lv=1;why=`Tháng chỉ thị – ${LUCT[e]}.`}
+  else if(rp){lv=1;why=`Năng lượng tháng trùng cả năm nên ${lc(e)} được khuếch đại.`}
+  return{m:j+1,raw,e,lv,why}});
+ const pk2=mrows.filter(r=>r.lv==2).map(r=>r.m);
+ const mon=mrows.map(r=>`<tr class="${r.lv==2?"cur":""}"><td>Tháng ${r.m}</td>${A?`<td><b>${r.e}</b></td>`:""}<td>${MT[r.e]}</td><td>${r.lv==2?"★ Điểm rơi. ":r.lv==1?"◆ ":""}${r.why}</td>${A?`<td>${n} + ${r.m} = ${r.raw}${r.raw>9?" → "+r.e:""}</td>`:""}</tr>`).join("");
+ const c5=n<=3?`Chu kỳ 5 năm của bạn đang tiến tới hai mốc quan trọng: năm 4 là lúc ổn định môi trường sống và công việc, năm 5 là lúc thay đổi hướng đi lớn. Mỗi 5 năm, một "phiên bản mới" của bản thân được hình thành, và những gì bạn làm trong năm ${n} là bước đệm cho phiên bản đó.`:n==4?`Năm nay là năm 4 của chu kỳ 5 năm: thời điểm ổn định môi trường sống và công việc. Hãy củng cố chỗ đứng cho vững, vì năm sau sẽ là năm thay đổi hướng đi lớn.`:n==5?`Năm nay là năm 5 của chu kỳ 5 năm: thời điểm thay đổi hướng đi lớn. Vì mỗi 5 năm hình thành một "phiên bản mới" của bản thân, năm nay bạn đang bước vào phiên bản đó.`:`Mốc năm 5 đã qua: chu kỳ 5 năm khép lại và "phiên bản mới" của bạn đã thành hình. Từ đây bạn đi tiếp trong phần còn lại của chu kỳ 9 năm.`;
+ const p3=(n-1)%3,t3=["năm gieo ý tưởng: những ý định và kế hoạch bạn nghĩ đến lúc này là hạt giống cho hai năm tiếp theo","năm nuôi dưỡng: ý tưởng đã gieo bước vào tầng cảm xúc, bạn cảm nhận, cân nhắc và điều chỉnh trước khi hành động","năm hành động: ý tưởng và cảm xúc của hai năm trước chuyển thành việc làm cụ thể, nên kết quả đến sớm và rõ"][p3];
+ const PAT={3:"lộ diện – bùng nổ",5:"biến động – đổi hướng",7:"khủng hoảng – soi chiếu",9:"kết thúc – buông xả"};
+ const p9=n==1?`Chu kỳ 9 năm chạy từ năm 1 đến năm 9. Bạn đang ở năm 1, điểm khởi đầu: năm gieo hạt cho cả chặng đường phía trước.`:n==9?`Chu kỳ 9 năm chạy từ năm 1 đến năm 9. Bạn đang ở năm 9, điểm kết thúc: những gì đã gieo suốt chặng này hiện hình rồi khép lại để mở ra vòng mới.`:`Chu kỳ 9 năm chạy từ năm 1 đến năm 9. Bạn đang ở năm ${n}/9, nằm giữa hành trình, giai đoạn học, hành, thanh lọc và phát triển.`;
+ const len=I.dv.length;
+ const seg=I.dv.map((x,i)=>{const s=Math.floor(i*12/len)+1,e=Math.floor((i+1)*12/len);return L(`<b>Tháng ${s}–${e}:</b> ${STG[x]}.${A?` <span class="cs">(${x}: ${EV[x]})</span>`:""}`)}).join("");
+ const usedN=new Set(),dom=DOM.map(([lb,mp])=>{const c=Object.keys(mp).map(Number).filter(x=>sc[x]&&(lb=="Pháp lý và đạo đức"||!usedN.has(x))).sort((x,y)=>sc[y]-sc[x]);if(!c.length)return"";const x=c[0];usedN.add(x);return L(`<b>${lb}:</b> ${mp[x]}.${A?` <span class="cs">(${x})</span>`:""}`)}).join("");
+ const ops=uniq([main,n,...subs,dd]).slice(0,5);
+ const lesson=x=>N[x].c.replace(/^Bài học khó nhất là /,"").replace(/\.$/,"");
+ const ncd=D.pyr[ch.i+1];
+ let h="";
+ if(A)h+=`<div class="sec"><h2>Dữ liệu đầu vào</h2><div class="grid"><div class="k big"><b>${n}</b><span>Năm cá nhân</span></div><div class="k"><b>${I.dv.join("")||"–"}</b><span>Bộ phát triển</span></div><div class="k"><b>${I.sum} (${kk}x)</b><span>Đỉnh năm</span></div><div class="k"><b>${ch.c.dinh}</b><span>Chặng ${ch.i+1}</span></div><div class="k"><b>${ch.c.tt}</b><span>Thử thách</span></div><div class="k"><b>${D.dd}</b><span>Đường đời</span></div><div class="k"><b>${D.lh}</b><span>Linh hồn</span></div><div class="k"><b>${D.nc}</b><span>Nhân cách</span></div><div class="k"><b>${D.sm}</b><span>Sứ mệnh</span></div></div><p class="note">Tuổi năm ${Y}: ${ch.age}. Đỉnh năm dưới 10 quy về 1x. Quy tắc vai trò: Chặng = nền 9 năm; Đỉnh năm = nhiệm vụ (vai) 12 tháng; Năm cá nhân = bài học 12 tháng. Không dùng đỉnh năm để đè năm cá nhân.</p></div>`;
+ h+=`<div class="sec"><h2>${H("Hồ sơ gốc – chân dung của bạn")}</h2>
+<p>Bản chất của bạn được dệt từ năng lượng <b>${lc(dd)}</b>: ${RT.dd[dd]}.</p>
+<p>Sâu trong lòng, bạn khao khát ${N[lh].w}. ${RT.nc[nc]?`Còn khi bước ra ngoài, người khác cảm nhận ở bạn ${RT.nc[nc]}; tuy nhiên khi mất cân bằng, điều này có thể trượt thành ${N[nc].dn}.`:""}</p>
+<p>Sứ mệnh cuộc đời giao cho bạn là ${RT.sm[sm]}.</p>
+${thx?`<p>Chỗ bạn dễ vấp nhất cũng có hai mặt: một là ${thx.w}; mặt còn lại là ${thx.x}. ${thx.lean} Nhận ra mình đang đứng ở mặt nào là bước đầu để con đường nhẹ đi rất nhiều.</p>`:""}
+<p>Hiện bạn đang đi qua một chặng 9 năm mang màu <b>${lc(cd)}</b>, ${RT.cd[cd]}.</p>
+${A?`<p><i>Tóm lại: một người có nền ${lc(dd)}, nhu cầu sâu là ${N[lh].w}, trong bối cảnh ${lc(cd)}.</i></p>`:""}
+${B(`Đường đời ${dd}; Linh hồn ${lh}; Nhân cách ${nc}; Sứ mệnh ${sm}; Thách thức ${tt}; Chặng ${cd}.${thx?` Chọn mặt của thách thức: điểm nhóm hướng ngoại (1,3,5,8) = ${thx.o.toFixed(1)}, nhóm hướng nội (2,4,6,7,9) = ${thx.q.toFixed(1)}, đã trừ điểm của chính thách thức; ngoại nhiều hơn 25% thì nghiêng mặt thái quá, nội nhiều hơn 25% thì nghiêng mặt thu mình, còn lại là dao động. Đây là cách suy luận của người xây app, không có sẵn trong giáo trình.`:""}`)}</div>`;
+ h+=`<div class="sec"><h2>${H(`DNA năm ${Y}`)}</h2>
+<p><b>Chủ đề của năm.</b> ${N[n].y}</p>
+<p><b>Vai bạn phải sống.</b> ${V.d} Đây không phải năm ${SH[n]} đơn thuần. Đây là năm học ${SH[n]} ${V.ctx}.</p>
+<p><b>Năng lượng thực tế.</b> ${len?`Cuộc sống đẩy bạn qua ${uniq(I.dv).map(lc).join(", ")}.`:""}${rep.length?` Những chủ đề lặp lại nhiều lần là <b>${rep.map(lc).join(", ")}</b>, nên đây là chuyện bạn khó né.`:""}</p>
+<p><b>Bối cảnh lớn.</b> Chặng 9 năm mang màu ${lc(cd)} là khí hậu của cả năm${thx?`; thách thức lớn nhất là ${thx.short}`:""}.</p>
+${rel.length?`<ul>${rel.map(L).join("")}</ul>`:""}
+${A?`<div class="quote">Năm cá nhân cho bạn biết phải học gì. Đỉnh năm cho bạn biết phải sống như ai.</div>`:""}
+${B(`Năm ${n} (bài học); Đỉnh ${I.sum} = ${kk}x (vai); Bộ ${I.dv.join("")||"–"}; Chặng ${cd}; Thách thức ${tt}`)}</div>`;
+ if(A)h+=`<div class="sec"><h2>${H("Điểm giao – chỉ thị – dấu hiệu đặc biệt")}</h2><ul>${gx.slice(0,5).map(x=>L(`Số ${x} (${N[x].t}): ${g[x].join(" – ")}`)).join("")||"<li>Không có số nào hội tụ từ 2 lớp.</li>"}</ul><p><b>Ba tầng kích hoạt:</b> ${tiers.join("; ")||"–"}.</p><p><b>Kiểm tra 4 tiêu chí của bài học chính (số ${main}):</b> Trội ${tri?"✔":"✘"} (${lyr(main).join(", ")||"–"}) · Lặp ${lap?"✔":"✘"} · Chuyển hóa ${chh?"✔":"✘"} (chỉ thị 5-7-9: ${inds.join(", ")||"không"}) · Đồng pha ${dp?"✔":"✘"} (trùng chặng hoặc thử thách)</p>${sig.length?`<h3>Dấu hiệu đặc biệt</h3><ul>${sig.map(L).join("")}</ul>`:""}</div>`;
+ h+=`<div class="sec"><h2>${H("Bài học chính – bài học phụ")}</h2>
+<p>Bài học chính của năm là <b>${lc(main)}</b>: điều cuộc đời muốn bạn học trong năm nay là ${lesson(main)}. ${lyr(main).length>=2?"Nhiều lớp năng lượng của năm cùng trỏ về hướng này, nên đây là bài học bạn khó né.":"Đây là mạch chảy mạnh nhất trong các lớp năng lượng của năm."}</p>
+${subs.length?`<p>Đi cùng nó là các bài học phụ – những tình tiết quyết định hành trình dễ hay khó: ${subs.map(s=>`<b>${lc(s)}</b> (${subRole(s)})`).join("; ")}. Chúng không lái hướng của năm, chỉ làm trải nghiệm của bạn sâu hơn hoặc nhiều nhiễu hơn.</p>`:""}
+${thx?`<p>Điều khiến bạn khó học bài học này nhất chính là thách thức bên trong: ${thx.short}. Bài học là điều cuộc đời muốn bạn học; thách thức là lý do khiến bạn vấp khi học.</p>`:""}
+${B(`Trọng số: ${rk.slice(0,4).map(x=>x+"="+sc[x].toFixed(1)).join(", ")}. Bài học phụ lấy từ chỉ số cuối dãy (ngòi nổ), sứ mệnh, rồi các số nhẹ hơn. Chi tiết ở bảng cuối trang.`)}</div>`;
+ h+=`<div class="sec"><h2>${H("Hoàn cảnh – sân khấu để kịch bản diễn ra")}</h2><p class="note">Hoàn cảnh là chuyện bên ngoài, là sân khấu chứ không phải điều để sợ. Đây là các khả năng để bạn quan sát và kiểm chứng.</p>
+<p>Năm ${Y} mang chủ đề ${lc(n)}: ${N[n].e}. Ở tầng vai trò, năm này thường kéo theo ${V.ev}.</p>
+${len?`<p>${len>1?"Bạn có thể hình dung năm này như những mùa nối tiếp nhau, mỗi mùa có một trọng tâm riêng:":"Năm nay có một trọng tâm xuyên suốt từ đầu đến cuối năm:"}</p><ul>${seg}</ul><p>Đây là gợi ý về trọng tâm của từng giai đoạn để bạn chủ động chuẩn bị, không phải điều chắc chắn sẽ xảy ra. Cách bạn sống mới là điều quyết định kết quả.</p>`:""}
+<p>Theo từng lĩnh vực:</p><ul>${dom}</ul>${B("Dạng sự kiện lấy theo mục 8.2; số mạnh nhất của từng lĩnh vực in trong ngoặc")}</div>`;
+ h+=`<div class="sec"><h2>${H("Mong đợi – khao khát sâu bên trong")}</h2>
+<p>Mong đợi không phải mục tiêu, mà là điều bạn khao khát từ sâu thẳm, nhiều khi chưa dám nói ra. Bạn khao khát ${N[lh].w}. Con đường gốc nuôi trong bạn mong muốn ${N[dd].w}, còn sứ mệnh dẫn bạn đến mong muốn ${N[sm].w}. Riêng năm nay, bạn cũng mong ${N[n].w}. Với thế giới bên ngoài, bạn thường hiện ra bằng nét ${N[nc].up}.</p>
+<p>Ở tầng sâu nhất, năm ${Y} trao cho bạn vai <b>${V.v}</b>: bạn không chỉ muốn kết quả bên ngoài mà còn muốn một cuộc sống đúng với bản chất của mình. Mong đợi bị bỏ quên quá lâu sẽ quay lại thành mâu thuẫn.</p>
+${B(`Linh hồn ${lh}; Nhân cách ${nc}; Đường đời ${dd}; Sứ mệnh ${sm}; Năm ${n}; Đỉnh ${kk}x`)}</div>`;
+ h+=`<div class="sec"><h2>${H("Mâu thuẫn nội tâm và phiên bản cần trở thành")}</h2>
+${cfs.length?`<p>Mâu thuẫn không do hoàn cảnh mà do hai lực kéo ngược nhau bên trong:</p><ul>${cfs.map(c=>L(c[2]+(A?` <span class="cs">(${c[0]} ↔ ${c[1]})</span>`:""))).join("")}</ul>`:"<p>Năm nay ít có mâu thuẫn gay gắt; nếu có, chúng đến từ chính bản chất của bạn hơn là từ hoàn cảnh.</p>"}
+${present3(pres)?"<p>Cảm xúc năm nay dễ được khuếch đại, nên mọi giằng co có thể bộc lộ rõ hơn bình thường.</p>":""}
+<h3>Phiên bản cần trở thành</h3><ul>${uniq([main,n,...subs]).slice(0,4).map(x=>L(`Từ ${N[x].v}.`)).join("")}</ul>
+<p>Với vai ${V.v.toLowerCase()}, bạn cần nâng cấp năng lực: <b>${pk[1]}</b>. Hãy sống ở mặt sáng – ${N[main].up} – và nhẹ nhàng buông mặt bóng – ${N[main].dn}.</p>
+${(n==8||main==8)?`<p><b>Quy luật của năng lượng 8.</b> Số 8 là số của nhân – quả và cán cân: ${n==8?"năm nay":"trong năm nay"} những gì bạn gieo, dù là tiền bạc, lời hứa, giấy tờ hay cách đối xử với người khác, đều quay về với bạn rất rõ ràng. Nếu bạn sống chính trực, làm đúng điều đã cam kết, biết đủ và không tham lam, bạn sẽ nhận mặt sáng của 8: vị thế vững, nguồn lực đến và ở lại, uy tín được củng cố, các việc pháp lý hanh thông. Nếu đi ngược năng lượng này, tức là tham, lách luật, chiếm phần hơn của người khác hoặc dùng quyền lực để ép người, bạn sẽ gặp mặt tối: áp lực, kiện tụng hoặc rắc rối pháp lý, hao tổn tài sản, cạnh tranh gay gắt và kiệt sức. Cùng một năng lượng, cách bạn sống quyết định bạn nhận điều gì.</p>`:""}
+<p>Chặng hiện tại mang màu ${lc(cd)}: hãy củng cố nền ${N[cd].up}.${ncd?` Chặng kế tiếp (từ khoảng tuổi ${ch.c.age}) mang màu ${lc(ncd.dn)}: hãy bắt đầu chuẩn bị ${N[ncd.dn].up}.`:""} ${NXT[nx.n]}</p>
+${B(`Cặp đối cực: ${cfs.map(c=>c[0]+"-"+c[1]).join(", ")||"không"}; thử thách ${tt}; chặng kế ${ncd?ncd.dn:"–"}`)}</div>`;
+ h+=`<div class="sec"><h2>${H("Cơ hội cần chủ động nắm bắt")}</h2><ul>${ops.map(x=>L(`Cơ hội ${N[x].o}.`+(A?` <span class="cs">(${x})</span>`:""))).join("")}</ul><p>Điều dễ bỏ lỡ nhất là mải chạy theo bên ngoài mà quên nuôi dưỡng chính mình; hãy dành chỗ cho cả hai.</p></div>`;
+ h+=`<div class="sec"><h2>${H("Chu kỳ 3 – 5 – 9")}</h2>
+<p><b>Nhịp 3 năm.</b> Mỗi 3 năm, cuộc sống đi trọn một vòng: ý tưởng, rồi cảm xúc, rồi hành động. Đây là năm thứ ${p3+1} của vòng này, ${t3}.</p>
+<p><b>Nhịp 5 năm.</b> ${c5}</p>
+<p><b>Nhịp 9 năm.</b> ${p9} Đây là vòng năng lượng hoàn chỉnh của linh hồn, nghiệp và sự tiến hóa của bạn, nên nó định hình vận mệnh lâu dài hơn cả.</p>
+${PAT[n]?`<p>Vị trí này thường mang dạng sự kiện ${PAT[n]}.</p>`:""}
+<p><b>Nhân quả theo thời gian.</b> Mỗi quyết định hôm nay sẽ trổ quả ở ba thời điểm: sau 3 năm là mầm nhú, sau 5 năm là thân xoay hướng, sau 9 năm là trổ quả trọn vẹn. Vì vậy năm ${Y} của bạn chịu ảnh hưởng từ ba điều: những <b>quyết định</b> bạn đưa ra quanh năm ${Y-3}, <b>thái độ sống</b> bạn chọn quanh năm ${Y-5}, và kết quả của <b>chu kỳ 9 năm</b> trước đó quanh năm ${Y-9}, đang được thu hoạch ngay lúc này.</p>
+${B(`Chương 11 và 9.2. Chu kỳ 3 năm: ý tưởng → cảm xúc → hành động, lặp lại mỗi 3 năm (năm ${p3+1}/3). Chu kỳ 5 năm là chính năm cá nhân 4 (ổn định môi trường sống – công việc) và 5 (thay đổi hướng đi lớn); khi sang năm 6 thì vào phần sau của chu kỳ 9 năm. Chu kỳ 9 năm: năm 1 bắt đầu, năm 9 kết thúc, giữa là học – hành – thanh lọc – phát triển (năm ${n}/9).`)}</div>`;
+ h+=`<div class="sec"><h2>${H("Bản đồ 12 tháng")}</h2><div class="tw"><table><tr><th>Tháng</th>${A?"<th>Số</th>":""}<th>Chủ đề</th><th>Ghi chú</th>${A?"<th>Tại sao</th>":""}</tr>${mon}</table></div>
+<p class="note">Năng lượng tháng = năm cá nhân + số tháng; nếu lớn hơn 9 thì trừ 9. ★ là tháng điểm rơi: năng lượng tháng thuộc nhóm chỉ thị hóa (biến động, soi chiếu, kết thúc) và gặp thêm cộng hưởng với năm; ◆ là tháng có lực xoay hoặc khuếch đại.</p>
+<p>${pk2.length?`Những tháng điểm rơi của năm ${Y}: tháng ${pk2.join(", ")}. Hãy chuẩn bị tinh thần cho những tháng này và đừng ép bản thân đi ngược dòng.`:`Năm ${Y} không có tháng điểm rơi đặc biệt; hãy chú ý các tháng đánh dấu ◆.`}</p>
+${B("Tháng mạnh khi năng lượng tháng thuộc nhóm chỉ thị 5-7-9 và (trùng với năm cá nhân, hoặc năm cá nhân cũng là chỉ thị). Ví dụ: tháng 7 trong năm 5 buộc phải thay đổi; tháng 7 trong năm 7 là lặp 7.")}</div>`;
+ const acts=uniq([main,n,...subs,dd,nc,lh]).slice(0,3);
+ h+=`<div class="sec"><h2>Thông điệp năm ${Y}</h2>
+<p>Năm ${Y} ${MSG[main][0]}.${main!=n?` Bối cảnh của năm là ${lc(n)}, nhưng trọng tâm bạn cần chạm tới là ${lc(main)}.`:""} ${NXT[nx.n]}</p>
+<h3>Ba hành động khuyến nghị</h3><ul>${acts.map(x=>L(N[x].a)).join("")}</ul>
+<div class="quote">${MSG[main][1]}</div></div>`;
+ if(A)h+=`<div class="sec"><h2>Câu hỏi kiểm chứng</h2><ul>${[main,n,subs[0]].filter(Boolean).map(x=>L(`Người này có đang trải qua: ${N[x].e}?`)).join("")}${L("Có mâu thuẫn nội tâm nào ở trên khớp với thực tế không?")}</ul></div>`;
+ if(A){
+  const lays=["Năm cá nhân","Chỉ số phát triển","Chặng","Thử thách","Linh hồn","Nhân cách"];
+  const tot=[...Array(9)].map((_,i)=>lays.reduce((a,l)=>a+((ct[l]||{})[i+1]||0),0));
+  h+=`<div class="sec noprint"><h2>Bảng chấm trọng số (theo ma trận 5.2)</h2><div class="tw"><table><tr><th>Lớp</th><th>Điểm tối đa</th>${[1,2,3,4,5,6,7,8,9].map(i=>`<th>${i}</th>`).join("")}</tr>${lays.map((l,q)=>`<tr><td>${l}</td><td>${[35,30,15,10,5,5][q]}</td>${[1,2,3,4,5,6,7,8,9].map(i=>`<td>${(ct[l]||{})[i]?(ct[l][i]).toFixed(1).replace(/\.0$/,""):""}</td>`).join("")}</tr>`).join("")}<tr><th>Tổng</th><th>100</th>${tot.map(v=>`<th>${v?v.toFixed(1).replace(/\.0$/,""):""}</th>`).join("")}</tr></table></div><p class="note">Chỉ số phát triển chia đều 30 điểm cho từng số trong bộ. Nhân cách và linh hồn chia đôi 10% của "Bản thể". Điểm cao nhất là bài học chính. Đỉnh năm không tính điểm vì là "vai" chứ không phải bài học.</p></div>`+REF;
+ }
+ return h;
+}
+const REF=`<div class="sec noprint" id="refbox"><h2>Bảng tham chiếu từ Giáo trình</h2><p class="note" id="refmsg">Đang tải từ máy chủ…</p></div>`;
+let ADMINPIN="";
+function loadRef(){const box=$("refbox");if(!box)return;const put=t=>{$("refmsg")&&($("refmsg").textContent=t)};
+ if(window.REFHTML){box.outerHTML=window.REFHTML;return}
+ if(!(window.google&&google.script&&google.script.run))return put("Chưa mở được bảng tham chiếu, hãy nhập lại mã Admin.");
+ if(box.dataset.done)return;box.dataset.done=1;
+ google.script.run.withSuccessHandler(r=>{if(r)box.outerHTML=r;else{box.dataset.done="";put("Không có quyền tải bảng tham chiếu.")}}).withFailureHandler(()=>{box.dataset.done="";put("Không tải được bảng tham chiếu, thử lại.")}).getRef(ADMINPIN)}
+
+const present3=p=>p.has(3);
+
+/* =====================================================================
+   PHẦN 1: BỘ SỐ CÁ NHÂN (thuật toán giữ nguyên từ bản tra cứu năng lượng số)
+   ===================================================================== */
+const BS=(()=>{
+ function isMasterNumber(num){return num===11||num===22||num===33}
+ function reduceNumber(num,keepMaster){if(keepMaster===undefined)keepMaster=true;while(num>9){if(keepMaster&&isMasterNumber(num))return num;let sum=0,temp=num;while(temp>0){sum+=temp%10;temp=Math.floor(temp/10)}num=sum}return num}
+ function removeVietnameseTones(str){str=str.toUpperCase();
+  str=str.replace(/[ÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴ]/g,"A").replace(/[ÈÉẸẺẼÊỀẾỆỂỄ]/g,"E").replace(/[ÌÍỊỈĨ]/g,"I").replace(/[ÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠ]/g,"O").replace(/[ÙÚỤỦŨƯỪỨỰỬỮ]/g,"U").replace(/[ỲÝYỶỸ]/g,"Y").replace(/Đ/g,"D");return str}
+ const M={A:1,J:1,S:1,B:2,K:2,T:2,C:3,L:3,U:3,D:4,M:4,V:4,E:5,N:5,W:5,F:6,O:6,X:6,G:7,P:7,Y:7,H:8,Q:8,Z:8,I:9,R:9};
+ function analyzeWord(word){const vowels=[],consonants=[],bv=["A","E","I","O","U"];
+  for(let i=0;i<word.length;i++){const c=word[i];if(bv.includes(c))vowels.push(c);else if(c==="Y"){let o=false;for(let j=0;j<word.length;j++)if(bv.includes(word[j])){o=true;break}if(!o)vowels.push(c);else consonants.push(c)}else if(M[c])consonants.push(c)}
+  return{vowels,consonants}}
+ function calc(fullName,dayRaw,monthRaw,yearRaw){
+  const dBasic=reduceNumber(dayRaw,false),mBasic=reduceNumber(monthRaw,false),yBasic=reduceNumber(yearRaw,false);
+  const duongDoi=reduceNumber(reduceNumber(dayRaw,true)+reduceNumber(monthRaw,true)+reduceNumber(yearRaw,true),true);
+  const words=removeVietnameseTones(fullName).trim().split(/\s+/);
+  const wv=[],vw=[],cs=[],first=[],present={},counts={};let maxCount=0;
+  words.forEach(word=>{if(word.length>0&&M[word[0]])first.push(M[word[0]]);
+   const a=analyzeWord(word);let s=0;
+   for(const ch of word){const n=M[ch];if(n){s+=n;present[n]=true;counts[n]=(counts[n]||0)+1;if(counts[n]>maxCount)maxCount=counts[n]}}
+   wv.push(reduceNumber(s,true));a.vowels.forEach(v=>vw.push(M[v]));a.consonants.forEach(c=>cs.push(M[c]))});
+  const sum=a=>a.reduce((x,y)=>x+y,0);
+  const suMenh=reduceNumber(sum(wv),true);
+  const lkDDSM=Math.abs(reduceNumber(duongDoi,false)-reduceNumber(suMenh,false));
+  const truongThanh=reduceNumber(duongDoi+suMenh,true);
+  const linhHon=reduceNumber(sum(vw),true),nhanCach=reduceNumber(sum(cs),true);
+  const lkLHNC=Math.abs(reduceNumber(linhHon,false)-reduceNumber(nhanCach,false));
+  const canBang=reduceNumber(sum(first),true);
+  const ten=words[words.length-1]||"";let ts=0;for(const ch of ten)ts+=M[ch]||0;
+  const tuDuyLyTri=reduceNumber(reduceNumber(ts,true)+dBasic,true);
+  const thieu=[];for(let i=1;i<=9;i++)if(!present[i])thieu.push(i);
+  const damMe=[];if(maxCount>1)for(const k in counts)if(counts[k]===maxCount)damMe.push(+k);
+  const now=new Date(),cy=now.getFullYear(),cm=now.getMonth()+1,cd=now.getDate();
+  const namCN=reduceNumber(dBasic+mBasic+reduceNumber(cy,false),false),thangCN=reduceNumber(namCN+cm,false),ngayCN=reduceNumber(thangCN+cd,false);
+  const c1=reduceNumber(dBasic+mBasic,true),c2=reduceNumber(dBasic+yBasic,true),c3=reduceNumber(c1+c2,true),c4=reduceNumber(mBasic+yBasic,true);
+  const t1=36-reduceNumber(duongDoi,false);
+  const tt1=Math.abs(dBasic-mBasic),tt2=Math.abs(dBasic-yBasic),tt3=Math.abs(tt1-tt2),tt4=Math.abs(mBasic-yBasic);
+  return{duongDoi,suMenh,lkDDSM,truongThanh,linhHon,nhanCach,lkLHNC,canBang,tuDuyLyTri,ngaySinh:reduceNumber(dayRaw,true),
+   tiemThuc:9-thieu.length,damMe,thieu,namCN,thangCN,ngayCN,chang:[c1,c2,c3,c4],thachThuc:[tt1,tt2,tt3,tt4],
+   tuoi:[t1,t1+9,t1+18,t1+27],ngayTra:`${cd}/${cm}/${cy}`,day:dayRaw};
+ }
+ // Hiển thị nợ nghiệp: giữ nguyên quy tắc của bản gốc
+ function karmic(k,val,R){let s=String(val),kd=false;const KM={13:"13/4",14:"14/5",16:"16/7",19:"19/1"};
+  if(k==="ngaySinh"&&KM[R.day]){s=KM[R.day];kd=true}
+  if(k==="truongThanh"&&+val===7){const t=R.duongDoi+R.suMenh;if([16,25,34,43].includes(t)){s="16/7";kd=true}if(KM[t]&&t!==16){s=KM[t];kd=true}}
+  return{s,kd}}
+ const ITEMS=[["duongDoi","1. Đường Đời"],["suMenh","2. Sứ Mệnh"],["lkDDSM","3. LK Đường Đời – Sứ Mệnh","3. LK ĐĐ – SM"],["truongThanh","4. Trưởng Thành"],["linhHon","5. Linh Hồn"],["nhanCach","6. Nhân Cách"],["lkLHNC","7. LK Linh Hồn – Nhân Cách","7. LK LH – NC"],["canBang","8. Cân Bằng"],["tuDuyLyTri","9. Tư Duy Lý Trí"],["ngaySinh","19. Ngày Sinh"]];
+ const DATA=()=>window.BOSO_DATA||{};
+ const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+ // Tra cứu: nghĩa riêng của chỉ số → nghĩa chung của con số
+ function traCuu(k,v){const D=DATA(),y=(D.yNghia||{})[k]||{},g=D.soChung||{};v=String(v).trim();const b=v.includes("/")?v.split("/")[1]:null;
+  if(y[v])return{t:y[v],rieng:true};if(g[v])return{t:g[v],rieng:false};if(b&&y[b])return{t:y[b],rieng:true};if(b&&g[b])return{t:g[b],rieng:false};return{t:"",rieng:false}}
+ const GOC={11:2,22:4,33:6};
+ function lienKet(R){const rules=DATA().lienKet||[];if(!rules.length)return[];
+  const S=Object.assign({},R,{goc:x=>GOC[x]||reduceNumber(+x||0,false)});
+  const core=["duongDoi","suMenh","truongThanh","linhHon","nhanCach","canBang","tuDuyLyTri","ngaySinh"].map(k=>S.goc(R[k]));S.co=x=>core.includes(x);
+  return rules.map(r=>{try{if(r.dieuKien(S))return{ten:r.ten||"",nd:typeof r.noiDung=="function"?r.noiDung(S):r.noiDung}}catch(e){console.log("Lỗi quy tắc liên kết:",r.ten,e)}return null}).filter(Boolean)}
+ let R=null,NAME="";
+ const card=(k,l,v,s,kd)=>`<div class="bc" data-k="${k}" data-l="${esc(l)}" data-v="${esc(v)}"><span>${esc(s||l)}</span><b class="${kd?"kd":""}">${esc(v)}</b></div>`;
+ function render(name,d,m,y){
+  R=calc(name,d,m,y);NAME=name.toUpperCase();const D=DATA(),cs=D.chiSo||{};
+  const core=ITEMS.map(([k,l,s])=>{const x=karmic(k,R[k],R);return card(k,l,x.s,s,x.kd)}).join("");
+  const dm=R.damMe.join(", ")||"Không có số vượt trội",th=R.thieu.join(", ")||"Không thiếu số nào";
+  const age=i=>i==0?`0–${R.tuoi[0]}t`:i==3?`${R.tuoi[2]+1}t+`:`${R.tuoi[i-1]+1}–${R.tuoi[i]}t`;
+  const rows=[0,1,2,3].map(i=>`<tr><td><b>C${i+1}</b> (${age(i)})</td><td class="tcl" data-k="chang" data-l="Chặng ${i+1}" data-v="${R.chang[i]}">${R.chang[i]}</td><td class="tcl kd" data-k="thachThuc" data-l="Thách Thức Chặng ${i+1}" data-v="${R.thachThuc[i]}">${R.thachThuc[i]}</td></tr>`).join("");
+  // luận giải chi tiết: chỉ hiện các ô đã có nội dung riêng trong kho dữ liệu
+  const list=[...ITEMS.map(([k,l])=>[k,l,karmic(k,R[k],R).s]),["tiemThuc","10. Sức Mạnh Tiềm Thức",R.tiemThuc],...R.damMe.map(x=>["damMe","11. Đam Mê",x]),...R.thieu.map(x=>["thieu","12. Số Thiếu",x]),["namCN","13. Năm Cá Nhân",R.namCN],["thangCN","14. Tháng Cá Nhân",R.thangCN],["ngayCN","15. Ngày Cá Nhân",R.ngayCN],...R.chang.map((x,i)=>["chang","Chặng "+(i+1),x]),...R.thachThuc.map((x,i)=>["thachThuc","Thách Thức Chặng "+(i+1),x])];
+  const det=list.map(([k,l,v])=>{const t=traCuu(k,v);if(!t.rieng)return"";const mt=(cs[k]||{}).moTa;return`<h3>${esc(l)}: ${esc(v)}</h3>${mt?`<p class="note">${esc(mt)}</p>`:""}<p>${esc(t.t).replace(/\n/g,"<br>")}</p>`}).join("");
+  const lk=lienKet(R);
+  $("outB").innerHTML=`<h1>${esc(NAME)}</h1><p class="sub">Sinh ${d}/${m}/${y} · Bộ số cá nhân · Ngày tra cứu: ${R.ngayTra}</p>
+<div class="noprint" style="text-align:center;margin:6px 0"><button id="prtB" class="chip">Lưu PDF A4</button> <span id="pmsgB" class="note"></span></div>
+<p class="note noprint" style="text-align:center">Chạm vào từng chỉ số để xem giải nghĩa.</p>
+<div class="sec s1"><h2>Chỉ số cốt lõi & tính cách</h2><div class="bsg">${core}</div></div>
+<div class="sec s2"><h2>Năng lực & ưu nhược điểm</h2><div class="bsg c3">${card("tiemThuc","10. Sức Mạnh Tiềm Thức",R.tiemThuc,"10. Tiềm Thức")}${card("damMe","11. Chỉ Số Đam Mê",dm,"11. Đam Mê")}${card("thieu","12. Chỉ Số Thiếu",th,"12. Số Thiếu")}</div></div>
+<div class="sec s3"><h2>Dự báo cá nhân hiện tại</h2><div class="bsg c3">${card("namCN","13. Năm Cá Nhân",R.namCN,"13. Năm CN")}${card("thangCN","14. Tháng Cá Nhân",R.thangCN,"14. Tháng CN")}${card("ngayCN","15. Ngày Cá Nhân",R.ngayCN,"15. Ngày CN")}</div></div>
+<div class="sec s4"><h2>Bản đồ chặng & thách thức</h2><div class="tw"><table><tr><th>Chặng (tuổi)</th><th>Chỉ số</th><th>Thách thức</th></tr>${rows}</table></div></div>
+${det?`<div class="sec det"><h2>Luận giải chi tiết</h2>${det}</div>`:""}
+${lk.length?`<div class="sec det"><h2>Luận giải liên kết các số</h2>${lk.map(x=>`${x.ten?`<h3>${esc(x.ten)}</h3>`:""}<p>${esc(x.nd).replace(/\n/g,"<br>")}</p>`).join("")}</div>`:""}
+<div class="thanks">Cảm ơn bạn đã tin tưởng, để luận giải tốt nhất hãy liên hệ tôi nhé ❤️</div>`;
+  $("outB").style.display="block";
+  $("prtB").onclick=()=>savePdf($("outB"),"Bo-so-"+slug(NAME),$("pmsgB"));
+ }
+ function popup(k,l,v){
+  let desc="";const parts=String(v).split(/,\s*/).filter(x=>/^\d/.test(x));
+  if((k==="damMe"||k==="thieu")&&parts.length){
+   const rs=parts.map(x=>[x,traCuu(k,x)]).filter(p=>p[1].rieng);
+   if(rs.length)desc=rs.map(([x,t])=>(parts.length>1?"Số "+x+": ":"")+t.t).join("\n\n");
+   else desc=k==="damMe"?"Số "+v+" là năng lực/tần số vượt trội lặp đi lặp lại nhiều lần trong họ tên, thể hiện niềm khao khát và sở trường bẩm sinh bạn muốn thực hiện.":"Hệ sóng khuyết thiếu: "+v+". Đây là các năng lượng bài học mà họ tên bạn chưa sở hữu, cần rèn luyện chủ động trong cuộc sống để bổ khuyết hoàn hảo.";
+  }else if(k==="damMe"||k==="thieu"){desc=k==="damMe"?"Họ tên không có con số nào lặp lại vượt trội.":"Họ tên của bạn có đủ các con số từ 1 đến 9."}
+  else{const t=traCuu(k,v);
+   if(t.rieng)desc=t.t;
+   else if(k==="lkDDSM")desc="Chỉ số liên kết hành trình Đường Đời và Sứ Mệnh là số "+v+". Bài học cốt lõi giúp bạn gắn kết năng lực và mục tiêu cuộc đời thống nhất.";
+   else if(k==="lkLHNC")desc="Trục kết nối nội tâm (Linh Hồn) và biểu hiện bên ngoài (Nhân Cách) là số "+v+". Sóng cân bằng giúp bạn thống nhất giữa suy nghĩ bên trong và hành động bên ngoài.";
+   else desc=t.t||"Mang làn sóng năng lượng đặc biệt, cần kết hợp phân tích chuyên sâu."}
+  $("ovl").textContent=l;$("ovn").textContent=v;$("ovd").textContent=desc;$("ov").classList.add("on")}
+ return{render,popup,calc,traCuu,get last(){return R}};
+})();
+$("outB").addEventListener("click",e=>{const el=e.target.closest("[data-k]");if(el)BS.popup(el.dataset.k,el.dataset.l,el.dataset.v)});
+const closeOv=()=>$("ov").classList.remove("on");$("ov").onclick=closeOv;$("ovx").onclick=closeOv;
+document.addEventListener("keydown",e=>{if(e.key=="Escape")closeOv()});
+
+/* =====================================================================
+   PHẦN 2: NĂM CÁ NHÂN (giữ nguyên luận giải)
+   ===================================================================== */
+function render(D,Y){
+ LAST={D,Y};const A=ROLE=="admin",cur=new Date().getFullYear();
+ const chips=[];for(let k=Y-4;k<=Y+4;k++)if(k>D.y&&k-D.y<=80)chips.push(`<button class="chip ${k==Y?"on":""}" data-y="${k}">${k}${A?" · "+ncn(D.rD,D.rM,k):""}</button>`);
+ const base=A?`<div class="sec"><h2>Chỉ số nền tảng</h2><div class="grid"><div class="k"><b>${D.dd}</b><span>Đường đời</span></div><div class="k"><b>${D.sm}</b><span>Sứ mệnh</span></div><div class="k"><b>${D.lh}</b><span>Linh hồn</span></div><div class="k"><b>${D.nc}</b><span>Nhân cách</span></div></div><div class="tw" style="margin-top:8px"><table><tr><th>Chặng</th><th>Đỉnh</th><th>Thách thức</th><th>Đến tuổi</th></tr>${D.pyr.map((p,i)=>`<tr class="${i==chang(D,Y).i?"cur":""}"><td>${p.ten}</td><td>${p.dinh}</td><td>${p.tt}</td><td>${p.age}</td></tr>`).join("")}</table></div></div>`:"";
+ $("out").style.display=TAB=="namcn"?"block":"none";
+ $("out").innerHTML=`<h1>${D.name}</h1><p class="sub">Sinh ${D.d}/${D.m}/${D.y} · ${A?"Luận giải":"Thông điệp"} năm ${Y}${Y==cur?" (năm hiện tại)":""}${A?" · Chế độ Admin":""}</p><div class="chips noprint">${chips.join("")}</div><div class="noprint" style="text-align:center;margin:6px 0"><button id="prt" class="chip">Lưu PDF A4</button> <span id="pmsg2" class="note"></span></div>${base}${essay(D,Y)}<div class="thanks">Cảm ơn bạn đã tin tưởng, để luận giải tốt nhất hãy liên hệ tôi nhé ❤️</div>`;
+ $("out").querySelectorAll(".chip[data-y]").forEach(b=>b.onclick=()=>{$("v").value=b.dataset.y;goNam()});
+ if(A)loadRef();
+ $("prt").onclick=()=>savePdf($("out"),"Luan-giai-"+slug(D.name)+"-"+Y,$("pmsg2"));
+}
+/* =====================================================================
+   DÙNG CHUNG: form, tab, PDF
+   ===================================================================== */
+const slug=s=>String(s||"Luan-giai").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const er=t=>{$("err").textContent=t||""};
+function readForm(){
+ const n=$("nm").value.trim(),d=+$("d").value,m=+$("m").value,y=+$("y").value;er("");
+ if(!n||!d||!m||!y){er("Vui lòng nhập đầy đủ thông tin!");return null}
+ if(d<1||d>31||m<1||m>12||y<1900||y>2100){er("Ngày, tháng hoặc năm sinh chưa hợp lệ.");return null}
+ return{n,d,m,y}}
+function goNam(){
+ if(!can("namcn"))return refreshTabs();
+ const f=readForm();if(!f)return;const Y=+$("v").value||new Date().getFullYear();
+ if(Y<=f.y||Y-f.y>80)return er("Năm cần xem phải sau năm sinh và trong 80 năm.");
+ $("v").value=Y;render(build(f.n,f.d,f.m,f.y,Y),Y)}
+function goBo(){
+ if(!can("boso"))return refreshTabs();
+ const f=readForm();if(!f)return;
+ try{BS.render(f.n,f.d,f.m,f.y)}catch(e){console.error(e);er("Lỗi tính toán: "+e.message)}}
+function go(){TAB=="boso"?goBo():goNam()}
+const PART={boso:"Bộ số cá nhân",namcn:"Năm cá nhân"};
+let TAB=(()=>{try{return localStorage.getItem("tab")||"boso"}catch(e){return"boso"}})();
+function can(p){return ROLE=="admin"||LIC.has(p)}
+function refreshTabs(){
+ if(!can(TAB)){const o=TAB=="boso"?"namcn":"boso";if(can(o)&&!refreshTabs.manual)TAB=o}
+ document.querySelectorAll(".tab").forEach(b=>{const t=b.dataset.t;b.classList.toggle("on",t==TAB);b.querySelector(".lk").textContent=can(t)?"":"🔒"});
+ const ok=can(TAB);
+ $("frm").hidden=!ok;$("lockbox").hidden=ok;$("lkname").textContent=PART[TAB];$("lkmsg").textContent="";
+ $("frm").classList.toggle("bo",TAB=="boso");$("yvbox").hidden=TAB!="namcn";
+ $("go").textContent=TAB=="boso"?"XEM BỘ SỐ CÁ NHÂN":"XEM LUẬN GIẢI NĂM CÁ NHÂN";
+ $("outB").style.display=ok&&TAB=="boso"&&$("outB").innerHTML?"block":"none";
+ $("out").style.display=ok&&TAB=="namcn"&&$("out").innerHTML?"block":"none";
+ const li=$("licinfo");if(li)li.textContent=LIC.on&&ROLE!="admin"?"Đã kích hoạt: "+(["boso","namcn"].filter(p=>LIC.has(p)).map(p=>PART[p]).join(", ")||"chưa có phần nào"):"";
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{TAB=b.dataset.t;refreshTabs.manual=true;try{localStorage.setItem("tab",TAB)}catch(e){}er("");refreshTabs();refreshTabs.manual=false;
+ // đã có thông tin thì tự hiện kết quả của tab vừa chọn
+ if(can(TAB)&&$("nm").value.trim()&&$("d").value&&$("m").value&&$("y").value&&!(TAB=="boso"?$("outB").innerHTML:$("out").innerHTML))go()});
+async function savePdf(src,base,msg){
+ const say=t=>{if(msg)msg.textContent=t};
+ if(!window.html2pdf)return say("Công cụ PDF chưa tải xong, vui lòng thử lại sau vài giây.");
+ say("Đang tạo PDF...");
+ const box=document.createElement("div");box.className="pdfroot";box.style.cssText="width:700px;box-sizing:border-box;margin:0;padding:0";const hold=document.createElement("div");hold.style.cssText="position:fixed;left:-10000px;top:0";
+ box.innerHTML=src.innerHTML;box.querySelectorAll(".noprint").forEach(e=>e.remove());hold.appendChild(box);document.body.appendChild(hold);
+ const fn=base+".pdf";
+ try{
+  const blob=await html2pdf().set({margin:[10,10,12,10],filename:fn,image:{type:"jpeg",quality:.95},html2canvas:{scale:2,backgroundColor:"#ffffff",width:700,windowWidth:700,x:0,y:0,scrollX:0,scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"],avoid:["p","li","tr","h2",".k",".bc",".quote"]}}).from(box).outputPdf("blob");
+  const file=new File([blob],fn,{type:"application/pdf"});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:fn});say("Đã tạo PDF.");return}catch(e){if(e&&e.name=="AbortError"){say("");return}}}
+  const url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=fn;document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);say("Đã tạo PDF.");
+ }catch(e){say("Không tạo được PDF, vui lòng thử lại.")}
+ finally{hold.remove()}
+}
+/* =====================================================================
+   QUẢN TRỊ (Admin xem được tất cả các phần)
+   ===================================================================== */
+function setRole(r){ROLE=r;$("adm").textContent=r=="admin"?"Thoát chế độ Admin":"Quản trị";$("pinbox").hidden=true;$("pmsg").textContent=r=="admin"?"✔ Đang ở chế độ Admin":"";$("pmsg").style.color="#2e7d32";refreshTabs();if(LAST&&can("namcn"))render(LAST.D,LAST.Y);else if(!can("namcn")){$("out").innerHTML="";$("out").style.display="none"}if(!can("boso")){$("outB").innerHTML="";$("outB").style.display="none"}}
+function okPin(){const v=$("pin").value.trim(),bad=()=>{$("pmsg").style.color="#c62828";$("pmsg").textContent="Mã không đúng, thử lại."};
+ if(window.google&&google.script&&google.script.run){$("pmsg").style.color="#667";$("pmsg").textContent="Đang kiểm tra...";google.script.run.withSuccessHandler(ok=>{if(ok){ADMINPIN=v;$("pin").value="";setRole("admin")}else bad()}).withFailureHandler(bad).verifyAdmin(v)}
+ else{$("pmsg").style.color="#667";$("pmsg").textContent="Đang kiểm tra...";unlockRef(v).then(t=>{window.REFHTML=t;$("pin").value="";try{setRole("admin")}catch(e){console.error(e)}},bad)}}
+async function unlockRef(pw){
+ const r=await fetch("ref.enc.json",{cache:"no-store"});if(!r.ok)throw 0;const o=await r.json();
+ const b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0)),enc=new TextEncoder();
+ const km=await crypto.subtle.importKey("raw",enc.encode(pw),"PBKDF2",false,["deriveKey"]);
+ const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b(o.s),iterations:o.n,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+ const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b(o.i)},key,b(o.c));
+ return new TextDecoder().decode(pt)}
+$("adm").onclick=()=>{if(ROLE=="admin")setRole("user");else{$("pinbox").hidden=!$("pinbox").hidden;$("pin").focus()}};
+$("pinok").onclick=okPin;
+$("pin").addEventListener("keydown",e=>{if(e.key=="Enter")okPin()});
+
+/* =====================================================================
+   MÃ KÍCH HOẠT THEO TỪNG PHẦN
+   - Máy chủ trả về {ok:true, perms:"boso,namcn"} thì dùng đúng quyền đó.
+   - Không có "perms": xét tiền tố mã (PERM_PREFIX trong config.js),
+     nếu không khớp thì dùng DEFAULT_PERMS.
+   - Một máy có thể nhập nhiều mã; quyền được cộng dồn.
+   ===================================================================== */
+const LIC=(()=>{
+ const U=window.LIC_URL||"",on=!!U,ALL=["boso","namcn"];
+ const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+ let dev=LS.g("dev_id");if(!dev){dev=(window.crypto&&crypto.randomUUID?crypto.randomUUID():String(Math.random()).slice(2)+Date.now());LS.s("dev_id",dev)}
+ let codes={};try{codes=JSON.parse(LS.g("lic_codes")||"{}")||{}}catch(e){codes={}}
+ const old=LS.g("lic_code");if(old&&!codes[old])codes[old]={p:null,ts:+LS.g("lic_ts")||0};
+ const perms=new Set();
+ const save=()=>{LS.s("lic_codes",JSON.stringify(codes));const k=Object.keys(codes);LS.s("lic_code",k[0]||"")};
+ const recompute=()=>{perms.clear();Object.values(codes).forEach(c=>(c.p||[]).forEach(x=>perms.add(x)))};
+ const norm=a=>{const o=new Set();a.forEach(x=>{x=String(x).trim().toLowerCase();if(["all","full","tatca","vip","*"].includes(x))ALL.forEach(y=>o.add(y));else if(["boso","bo-so","bo_so","bs"].includes(x))o.add("boso");else if(["namcn","nam","ncn","namcanhan","nam-ca-nhan","nc"].includes(x))o.add("namcn")});return[...o]};
+ function permsFrom(code,j){
+  let p=j&&(j.perms||j.parts||j.quyen);if(typeof p=="string")p=p.split(/[,;\s|]+/);
+  if(Array.isArray(p)){const r=norm(p);if(r.length)return r}
+  const pre=window.PERM_PREFIX||{},C=String(code).toUpperCase();
+  for(const k of Object.keys(pre).sort((a,b)=>b.length-a.length))if(C.startsWith(k.toUpperCase()))return norm(pre[k]);
+  return norm(window.DEFAULT_PERMS||ALL)}
+ async function check(code){
+  try{const r=await fetch(U+"?code="+encodeURIComponent(code)+"&dev="+encodeURIComponent(dev),{cache:"no-store"}),j=await r.json();
+   if(j.ok)return{ok:true,p:permsFrom(code,j)};return{ok:false,msg:j.msg||"Mã không hợp lệ."}}
+  catch(e){return{ok:false,net:true,msg:"Không kết nối được máy chủ. Vui lòng kiểm tra mạng rồi thử lại."}}}
+ async function add(code){const r=await check(code);if(r.ok){codes[code]={p:r.p,ts:Date.now()};save();recompute()}return r}
+ async function revalidate(){
+  for(const c of Object.keys(codes)){const r=await check(c);
+   if(r.ok)codes[c]={p:r.p,ts:Date.now()};
+   else if(r.net){if(Date.now()-(codes[c].ts||0)<7*864e5){if(!codes[c].p)codes[c].p=permsFrom(c,{})}else delete codes[c]}
+   else delete codes[c]}
+  save();recompute()}
+ if(!on)ALL.forEach(x=>perms.add(x));else recompute();
+ return{on,add,revalidate,has:p=>perms.has(p),count:()=>Object.keys(codes).length}
+})();
+(async function(){
+ const g=$("gate"),msg=t=>{$("gmsg").textContent=t||""};
+ const unlock=()=>{document.body.classList.remove("locked");g.hidden=true;refreshTabs()};
+ const show=t=>{document.body.classList.add("locked");g.hidden=false;msg(t)};
+ const tryGate=async()=>{const c=$("gcode").value.trim();if(!c)return msg("Vui lòng nhập mã.");msg("Đang kiểm tra...");const r=await LIC.add(c);if(r.ok){$("gcode").value="";refreshTabs.manual=false;unlock()}else msg(r.msg)};
+ $("gok").onclick=tryGate;$("gcode").addEventListener("keydown",e=>{if(e.key=="Enter")tryGate()});
+ const tryLock=async()=>{const c=$("lkcode").value.trim(),m=t=>{$("lkmsg").textContent=t};if(!c)return m("Vui lòng nhập mã.");m("Đang kiểm tra...");const want=TAB;const r=await LIC.add(c);
+  if(!r.ok)return m(r.msg);$("lkcode").value="";refreshTabs.manual=true;refreshTabs();refreshTabs.manual=false;if(!LIC.has(want))m("Mã hợp lệ nhưng không bao gồm phần "+PART[want]+".")};
+ $("lkok").onclick=tryLock;$("lkcode").addEventListener("keydown",e=>{if(e.key=="Enter")tryLock()});
+ refreshTabs();
+ if(!LIC.on)return;
+ if(LIC.count()){show("Đang kiểm tra...");await LIC.revalidate();if(LIC.count())unlock();else show("Mã đã hết hiệu lực, vui lòng nhập mã mới.")}
+ else show("");
+})();
+$("v").value=new Date().getFullYear();
+$("go").onclick=go;
+document.querySelectorAll(".form input").forEach(i=>i.addEventListener("keydown",e=>{if(e.key=="Enter")go()}));
+if(window.google&&google.script&&google.script.run)google.script.run.withSuccessHandler(r=>{if(r=="admin")setRole("admin")}).withFailureHandler(()=>{}).getRole();
+if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
+</script>
+</body>
+</html>

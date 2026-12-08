@@ -1,0 +1,17 @@
+{
+  "name": "Thần Số Học – Bộ Số & Năm Cá Nhân",
+  "short_name": "Thần Số Học",
+  "description": "Tra cứu bộ số cá nhân và luận giải năm cá nhân theo Thần số học",
+  "lang": "vi",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#1a237e",
+  "theme_color": "#1a237e",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
