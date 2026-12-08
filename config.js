@@ -1,6 +1,6 @@
 // Dán link máy chủ cấp mã (Apps Script, kết thúc bằng /exec) vào giữa hai dấu nháy.
 // Để trống "" nếu chưa muốn bắt nhập mã kích hoạt (khi đó mở được cả 2 phần).
-window.LIC_URL = "";
+window.LIC_URL = "https://script.google.com/macros/s/AKfycbzMudzn_CzDJzrQ1yrYjPaj-hAC8NWhEqp5NZuw2J9FrQRcx0lNL7MkbXvQiDq3tdbP/exec";
 
 // ===== PHÂN QUYỀN THEO PHẦN =====
 // Tên phần:  "boso" = Bộ số cá nhân   |   "namcn" = Năm cá nhân   |   "all" = cả hai
