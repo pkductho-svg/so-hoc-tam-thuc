@@ -8,42 +8,43 @@
 <script src="config.js"></script>
 <script src="du-lieu-bo-so.js"></script>
 <script src="html2pdf.bundle.min.js" defer></script>
-<meta name="theme-color" content="#1a237e">
+<meta name="theme-color" content="#1e1b4b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Thần Số Học">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
-#gate{position:fixed;inset:0;z-index:99;background:linear-gradient(160deg,#1a237e,#3949ab);display:flex;align-items:center;justify-content:center;padding:20px}#gate[hidden]{display:none!important}
-#gate .gb{background:#fff;color:#222;border-radius:16px;padding:26px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 40px #0005}
-#gate h2{margin:0 0 6px;color:#1a237e;font-size:20px}#gate p{font-size:14px;color:#555;margin:6px 0 14px}
-#gate input{width:100%;box-sizing:border-box;padding:13px;border:1px solid #ccd;border-radius:10px;font-size:17px;text-align:center;letter-spacing:1px;text-transform:uppercase}
-#gate button{width:100%;margin-top:10px;padding:13px;border:0;border-radius:10px;background:#1a5fd0;color:#fff;font-size:16px;font-weight:600}
+#gate{position:fixed;inset:0;z-index:99;background:radial-gradient(circle at 50% 30%,#2a2a4a,#0f172a 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}#gate[hidden]{display:none!important}#gate .glogo{width:170px;height:170px;border-radius:50%;margin-bottom:14px;box-shadow:0 0 50px #8b5cf655,0 0 18px #38bdf833}
+#gate .gb{background:#fff;color:#1e293b;border-radius:16px;padding:24px 22px;max-width:380px;width:100%;text-align:center;box-shadow:0 10px 40px #0007}
+#gate h2{margin:0 0 6px;font-size:19px;text-transform:uppercase;background:linear-gradient(135deg,#1e3a8a,#6b21a8);-webkit-background-clip:text;background-clip:text;color:transparent;border:0}#gate p{font-size:14px;color:#555;margin:6px 0 14px}
+#gate input{width:100%;box-sizing:border-box;padding:13px;border:1px solid #ddd6fe;border-radius:10px;font-size:17px;text-align:center;letter-spacing:1px;text-transform:uppercase;background:#faf5ff}
+#gate button{width:100%;margin-top:10px;padding:13px;border:0;border-radius:10px;background:linear-gradient(135deg,#6366f1,#a855f7 50%,#ec4899);color:#fff;font-size:15px;font-weight:700;text-transform:uppercase}
 .thanks{text-align:center;margin:18px 0 6px;padding:12px;font-size:15px;font-weight:600;color:var(--dk)}
-.pdfroot{width:700px;box-sizing:border-box;--bg:#fff;--card:#fff;--tx:#111;--mu:#555;--pr:#1a5fd0;--dk:#1a237e;--ac:#b71c1c;--bd:#ccc;--hl:#fff3e0;color-scheme:light;background:#fff;color:#111;font-size:13px;line-height:1.5;padding:0}.pdfroot .sec{margin-top:8px;padding:10px}
+.pdfroot{width:700px;box-sizing:border-box;--bg:#f0f4f8;--card:#fff;--tx:#1e293b;--mu:#64748b;--pr:#7c3aed;--dk:#4c1d95;--ac:#dc2626;--bd:#e4dcfb;--hl:#f5f3ff;color-scheme:light;background:#fff url(logo-chim-trang.png) center 0/460px 1013px repeat-y;color:#111;font-size:13px;line-height:1.5;padding:0}.pdfroot .sec{margin-top:8px;padding:10px;background:rgba(255,255,255,.55)}.pdfroot .pdfonly{display:block!important}.pdfroot h1{background:none;color:#4c1d95;-webkit-text-fill-color:#4c1d95}.pdfroot .thanks{margin:10px 0 0;padding:6px}
 #gmsg{color:#c62828;font-size:13px;margin-top:10px;min-height:18px}
 body.locked>*:not(#gate){display:none!important}
-:root{--bg:#f4f7f9;--card:#fff;--tx:#222;--mu:#667;--pr:#1a5fd0;--dk:#1a237e;--ac:#c62828;--bd:#dde3ea;--hl:#fff3e0;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#14181f;--card:#1e242d;--tx:#e8ecf1;--mu:#9aa5b4;--pr:#7ab0ff;--dk:#a9b7ff;--ac:#ff8a80;--bd:#33404f;--hl:#3a2f1c;color-scheme:dark}}
-:root[data-theme="dark"]{--bg:#14181f;--card:#1e242d;--tx:#e8ecf1;--mu:#9aa5b4;--pr:#7ab0ff;--dk:#a9b7ff;--ac:#ff8a80;--bd:#33404f;--hl:#3a2f1c;color-scheme:dark}
-@media print{:root,:root[data-theme]{--bg:#fff;--card:#fff;--tx:#111;--mu:#555;--pr:#1a5fd0;--dk:#1a237e;--ac:#b71c1c;--bd:#ccc;--hl:#fff3e0;color-scheme:light;padding:0}}
+:root{--bg:#f0f4f8;--card:#fff;--tx:#1e293b;--mu:#64748b;--pr:#7c3aed;--dk:#4c1d95;--ac:#dc2626;--bd:#e4dcfb;--hl:#f5f3ff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+
+
+@media print{:root{padding:0}}
 *{box-sizing:border-box}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
-body{margin:0;padding:12px;background:var(--bg);color:var(--tx);font:15px/1.6 'Segoe UI',Roboto,Arial,sans-serif}
-.wrap{max-width:900px;margin:auto}
-.form{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;display:grid;gap:8px;grid-template-columns:repeat(4,1fr)}
+body{margin:0;padding:12px;background:var(--bg);color:var(--tx);font:15px/1.6 Montserrat,'Segoe UI',Roboto,Arial,sans-serif}
+.wrap{max-width:900px;margin:auto;position:relative;z-index:1;background:rgba(255,255,255,.42);border-radius:20px;padding:14px;box-shadow:0 8px 24px rgba(76,29,149,.07)}
+.form{background:linear-gradient(135deg,#f5f3ff,#eff6ff);border:1px solid #c084fc;border-radius:12px;padding:14px;display:grid;gap:8px;grid-template-columns:repeat(4,1fr)}
 .form .n{grid-column:1/-1}
-input,button{font:inherit;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);width:100%;min-width:0}
-button{background:var(--pr);color:#fff;border:0;font-weight:700;cursor:pointer;grid-column:1/-1}
-label{font-size:12px;color:var(--mu)}
+input,button{font:inherit;padding:10px;border:1px solid #ddd6fe;border-radius:8px;background:#fff;color:var(--tx);width:100%;min-width:0}
+button{background:linear-gradient(135deg,#6366f1,#a855f7 50%,#ec4899);color:#fff;border:0;font-weight:700;cursor:pointer;grid-column:1/-1;text-transform:uppercase;letter-spacing:.3px}
+label{font-size:11px;color:#5b21b6;font-weight:700;text-transform:uppercase}
 #out{display:none;margin-top:14px}
-h1{font-size:1.35rem;text-align:center;color:var(--dk);margin:6px 0;text-transform:uppercase}
+h1{font-size:1.35rem;text-align:center;margin:6px 0;text-transform:uppercase;letter-spacing:.5px;background:linear-gradient(135deg,#1e3a8a,#6b21a8);-webkit-background-clip:text;background-clip:text;color:transparent}
 .sub{text-align:center;color:var(--mu);margin:0 0 10px}
-h2{font-size:1.05rem;color:var(--dk);border-bottom:2px solid var(--pr);padding-bottom:3px;margin:0 0 8px}
+h2{font-size:1rem;color:var(--dk);border-bottom:2px solid #c084fc;padding-bottom:3px;margin:0 0 8px;text-transform:uppercase;letter-spacing:.3px}
 h3{font-size:.98rem;color:var(--pr);margin:12px 0 4px}
-.sec{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-top:12px;break-inside:avoid-page}
+.sec{background:rgba(255,255,255,.72);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-top:12px;break-inside:avoid-page}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(105px,1fr));gap:8px}
 .k{border:1px solid var(--bd);border-radius:8px;padding:6px;text-align:center}
 .k b{display:block;font-size:1.35rem;color:var(--pr)}
@@ -68,10 +69,17 @@ th{background:var(--bg)}
 @media print{body{padding:0;font-size:11pt;line-height:1.45}.form,.chips,.noprint{display:none!important}.wrap{max-width:none}.sec{border-color:#bbb;margin-top:8px;padding:10px}h3{break-after:avoid}table,.k,.quote{break-inside:avoid}.tw{overflow:visible}}
 
 /* ===== Phần gộp: tab, phân quyền, bộ số ===== */
-.apph{font-size:1.15rem;margin:4px 0 10px}
+.chip.on{background:linear-gradient(135deg,#6366f1,#a855f7);border-color:transparent}
+body::before{content:"";position:fixed;left:50%;top:50%;width:min(92vw,620px);height:min(92vw,620px);transform:translate(-50%,-50%);background:url(logo-nen.png) center/contain no-repeat;opacity:.16;z-index:0;pointer-events:none;animation:wmglow 9s ease-in-out infinite}
+@keyframes wmglow{0%,100%{opacity:.13;transform:translate(-50%,-50%) scale(1)}50%{opacity:.2;transform:translate(-50%,-50%) scale(1.04)}}
+.brand{text-align:center;margin:2px 0 4px}.brand img{width:92px;height:92px;border-radius:50%;box-shadow:0 0 0 3px #fff,0 0 26px #8b5cf666,0 0 12px #38bdf844;animation:halo 4s ease-in-out infinite}
+@keyframes halo{0%,100%{box-shadow:0 0 0 3px #fff,0 0 22px #8b5cf655,0 0 10px #38bdf833}50%{box-shadow:0 0 0 3px #fff,0 0 36px #8b5cf699,0 0 18px #f59e0b55}}
+.apph{font-size:1.25rem;margin:4px 0 2px}.tagl{text-align:center;font-size:11px;letter-spacing:2px;color:#8b5cf6;text-transform:uppercase;margin:0 0 12px;font-weight:600}
+.pdfonly{display:none}.pdfhead{text-align:center;padding:0 0 6px;border-bottom:2px solid #c084fc;margin-bottom:6px}.pdfhead img{width:64px;height:64px;border-radius:50%}.pdfroot h1{margin:2px 0}.pdfroot .sub{margin:0 0 4px}.pdfroot>*:last-child{margin-bottom:0}.pdfhead div{font-weight:800;color:#4c1d95;letter-spacing:2px;font-size:13px;margin-top:4px}
+@media (prefers-reduced-motion:reduce){body::before,.brand img{animation:none}}
 .tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:0 0 10px}
 .tab{grid-column:auto;background:var(--card);color:var(--tx);border:1px solid var(--bd);font-weight:600;padding:11px 6px}
-.tab.on{background:var(--pr);color:#fff;border-color:var(--pr)}
+.tab{text-transform:none;letter-spacing:0}.tab.on{background:linear-gradient(135deg,#6366f1,#a855f7 50%,#ec4899);color:#fff;border-color:transparent;box-shadow:0 4px 14px #a855f744}
 .tab .lk{font-size:12px;margin-left:4px}
 .form.bo{grid-template-columns:repeat(3,1fr)}
 .form [hidden],#frm[hidden]{display:none!important}
@@ -95,16 +103,18 @@ th{background:var(--bg)}
 .ov.on{opacity:1;pointer-events:auto}
 .ovb{background:var(--card);color:var(--tx);width:100%;max-width:360px;max-height:85vh;overflow:auto;border-radius:16px;padding:20px;text-align:center;box-shadow:0 20px 25px -5px #0003}
 .ovl{font-size:12px;text-transform:uppercase;color:var(--mu);font-weight:700;margin-bottom:6px}
-.ovn{font-size:34px;font-weight:800;color:var(--pr);margin-bottom:10px;line-height:1.1}
+.ovn{font-size:34px;font-weight:800;color:var(--pr);background:linear-gradient(135deg,#6366f1,#a855f7,#ec4899);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:10px;line-height:1.1}
 .ovd{font-size:14px;line-height:1.55;background:var(--bg);padding:12px;border-radius:10px;margin-bottom:14px;text-align:left;white-space:pre-line}
 .zalo{position:fixed;bottom:22px;right:22px;z-index:999;width:56px;height:56px;border-radius:50%;background:#0068ff;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 15px #0068ff66}
-@media print{.zalo,.ov,.tabs,#lockbox,.book{display:none!important}}
+@media print{.zalo,.ov,.tabs,#lockbox,.book,.brand,.apph,.tagl{display:none!important}html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#fff}body::before{animation:none;opacity:.14;position:fixed}.wrap{background:transparent;box-shadow:none;padding:0}.sec{background:rgba(255,255,255,.6)}.pdfonly{display:block!important}}
 </style>
 </head>
 <body>
-<div id="gate" hidden><div class="gb"><h2>Kích hoạt ứng dụng</h2><p>Nhập mã kích hoạt do người bán cung cấp để sử dụng. Mã chỉ dùng được trên số thiết bị giới hạn.</p><input id="gcode" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button id="gok">Kích hoạt</button><div id="gmsg"></div></div></div>
+<div id="gate" hidden><img class="glogo" src="logo-tron.png" alt="Hatha Insight"><div class="gb"><h2>Kích hoạt ứng dụng</h2><p>Nhập mã kích hoạt do người bán cung cấp để sử dụng. Mã chỉ dùng được trên số thiết bị giới hạn.</p><input id="gcode" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button id="gok">Kích hoạt</button><div id="gmsg"></div></div></div>
 <div class="wrap">
+<div class="brand"><img src="logo-tron.png" alt="Hatha Insight"></div>
 <h1 class="apph">Thần Số Học</h1>
+<p class="tagl">Hatha Insight · Hiểu mình – hiểu người</p>
 <div class="tabs" id="tabs">
  <button class="tab" data-t="boso">Bộ số cá nhân<span class="lk"></span></button>
  <button class="tab" data-t="namcn">Năm cá nhân<span class="lk"></span></button>
@@ -126,7 +136,7 @@ th{background:var(--bg)}
 <p class="note noprint" style="text-align:center"><span id="adm" role="button">Quản trị</span> <span id="pinbox" hidden><input id="pin" type="password" placeholder="Nhập mã admin" style="width:140px;padding:4px"> <button id="pinok" class="chip">Xác nhận</button></span> <b id="pmsg"></b></p>
 <p class="note noprint" style="text-align:center" id="licinfo"></p>
 </div>
-<div class="ov" id="ov"><div class="ovb" onclick="event.stopPropagation()"><div class="ovl" id="ovl"></div><div class="ovn" id="ovn"></div><div class="ovd" id="ovd"></div><button id="ovx">Đóng lại</button></div></div>
+<div class="ov" id="ov"><div class="ovb" onclick="event.stopPropagation()"><div class="ovl" id="ovl"></div><div class="ovn" id="ovn"></div><div class="ovd" id="ovd"></div><button id="ovx" style="background:#0f172a">Đóng lại</button></div></div>
 <a class="zalo noprint" href="https://zalo.me/0931547687" target="_blank" rel="noopener noreferrer" title="Chat qua Zalo"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="34" height="34"><path fill="#FFF" fill-rule="evenodd" d="M20,2C10.1,2,2,10.1,2,20s8.1,18,18,18s18-8.1,18-18S29.9,2,20,2z M29.1,23.3c0,1.2-0.5,2.3-1.4,3.1c-0.9,0.8-2.1,1.2-3.3,1.2H14.7c-0.8,0-1.6-0.2-2.3-0.6l-5.1,1.8c-0.4,0.1-0.8,0-1.1-0.2c-0.3-0.2-0.5-0.6-0.5-1l0.6-5.4c-0.8-1-1.3-2.3-1.3-3.7c0-3.3,2.7-6,6-6h13.1c1.2,0,2.4,0.4,3.3,1.2c0.9,0.8,1.4,2,1.4,3.1V23.3z"/></svg></a>
 <script>
 const $=id=>document.getElementById(id);
@@ -412,7 +422,7 @@ const BS=(()=>{
   const list=[...ITEMS.map(([k,l])=>[k,l,karmic(k,R[k],R).s]),["tiemThuc","10. Sức Mạnh Tiềm Thức",R.tiemThuc],...R.damMe.map(x=>["damMe","11. Đam Mê",x]),...R.thieu.map(x=>["thieu","12. Số Thiếu",x]),["namCN","13. Năm Cá Nhân",R.namCN],["thangCN","14. Tháng Cá Nhân",R.thangCN],["ngayCN","15. Ngày Cá Nhân",R.ngayCN],...R.chang.map((x,i)=>["chang","Chặng "+(i+1),x]),...R.thachThuc.map((x,i)=>["thachThuc","Thách Thức Chặng "+(i+1),x])];
   const det=list.map(([k,l,v])=>{const t=traCuu(k,v);if(!t.rieng)return"";const mt=(cs[k]||{}).moTa;return`<h3>${esc(l)}: ${esc(v)}</h3>${mt?`<p class="note">${esc(mt)}</p>`:""}<p>${esc(t.t).replace(/\n/g,"<br>")}</p>`}).join("");
   const lk=lienKet(R);
-  $("outB").innerHTML=`<h1>${esc(NAME)}</h1><p class="sub">Sinh ${d}/${m}/${y} · Bộ số cá nhân · Ngày tra cứu: ${R.ngayTra}</p>
+  $("outB").innerHTML=`<div class="pdfonly pdfhead"><img src="logo-tron.png" alt=""><div>HATHA INSIGHT</div></div><h1>${esc(NAME)}</h1><p class="sub">Sinh ${d}/${m}/${y} · Bộ số cá nhân · Ngày tra cứu: ${R.ngayTra}</p>
 <div class="noprint" style="text-align:center;margin:6px 0"><button id="prtB" class="chip">Lưu PDF A4</button> <span id="pmsgB" class="note"></span></div>
 <p class="note noprint" style="text-align:center">Chạm vào từng chỉ số để xem giải nghĩa.</p>
 <div class="sec s1"><h2>Chỉ số cốt lõi & tính cách</h2><div class="bsg">${core}</div></div>
@@ -452,7 +462,7 @@ function render(D,Y){
  const chips=[];for(let k=Y-4;k<=Y+4;k++)if(k>D.y&&k-D.y<=80)chips.push(`<button class="chip ${k==Y?"on":""}" data-y="${k}">${k}${A?" · "+ncn(D.rD,D.rM,k):""}</button>`);
  const base=A?`<div class="sec"><h2>Chỉ số nền tảng</h2><div class="grid"><div class="k"><b>${D.dd}</b><span>Đường đời</span></div><div class="k"><b>${D.sm}</b><span>Sứ mệnh</span></div><div class="k"><b>${D.lh}</b><span>Linh hồn</span></div><div class="k"><b>${D.nc}</b><span>Nhân cách</span></div></div><div class="tw" style="margin-top:8px"><table><tr><th>Chặng</th><th>Đỉnh</th><th>Thách thức</th><th>Đến tuổi</th></tr>${D.pyr.map((p,i)=>`<tr class="${i==chang(D,Y).i?"cur":""}"><td>${p.ten}</td><td>${p.dinh}</td><td>${p.tt}</td><td>${p.age}</td></tr>`).join("")}</table></div></div>`:"";
  $("out").style.display=TAB=="namcn"?"block":"none";
- $("out").innerHTML=`<h1>${D.name}</h1><p class="sub">Sinh ${D.d}/${D.m}/${D.y} · ${A?"Luận giải":"Thông điệp"} năm ${Y}${Y==cur?" (năm hiện tại)":""}${A?" · Chế độ Admin":""}</p><div class="chips noprint">${chips.join("")}</div><div class="noprint" style="text-align:center;margin:6px 0"><button id="prt" class="chip">Lưu PDF A4</button> <span id="pmsg2" class="note"></span></div>${base}${essay(D,Y)}<div class="thanks">Cảm ơn bạn đã tin tưởng, để luận giải tốt nhất hãy liên hệ tôi nhé ❤️</div>`;
+ $("out").innerHTML=`<div class="pdfonly pdfhead"><img src="logo-tron.png" alt=""><div>HATHA INSIGHT</div></div><h1>${D.name}</h1><p class="sub">Sinh ${D.d}/${D.m}/${D.y} · ${A?"Luận giải":"Thông điệp"} năm ${Y}${Y==cur?" (năm hiện tại)":""}${A?" · Chế độ Admin":""}</p><div class="chips noprint">${chips.join("")}</div><div class="noprint" style="text-align:center;margin:6px 0"><button id="prt" class="chip">Lưu PDF A4</button> <span id="pmsg2" class="note"></span></div>${base}${essay(D,Y)}<div class="thanks">Cảm ơn bạn đã tin tưởng, để luận giải tốt nhất hãy liên hệ tôi nhé ❤️</div>`;
  $("out").querySelectorAll(".chip[data-y]").forEach(b=>b.onclick=()=>{$("v").value=b.dataset.y;goNam()});
  if(A)loadRef();
  $("prt").onclick=()=>savePdf($("out"),"Luan-giai-"+slug(D.name)+"-"+Y,$("pmsg2"));
