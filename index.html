@@ -145,6 +145,11 @@ details.gt{background:var(--hl);border-radius:8px;padding:6px 10px;margin:4px 0 
 .freebox{border-color:#d4a017;background:#fffbeb}.freebox input{margin:6px 0}
 .gfree{margin-top:10px;background:linear-gradient(135deg,#d4a017,#f59e0b)!important}
 .pdfroot details.cs>summary::before{content:""}.pdfroot .tv span{background:#fff}
+.tim{background:linear-gradient(135deg,#fdf4ff,#fff7ed);border:1px solid #f0abfc;border-radius:10px;padding:8px 12px;margin:6px 0 10px}.tim h5{margin:2px 0 4px!important;color:#a21caf!important}
+.cut{position:relative;max-height:none;overflow:hidden}.cut::after{content:"";position:absolute;left:0;right:0;bottom:0;height:90px;background:linear-gradient(rgba(255,255,255,0),var(--card))}
+.more{margin:8px 0 4px;padding:10px 12px;border:1px dashed #d4a017;border-radius:10px;background:#fffbeb;font-size:13px;line-height:1.5;text-align:left}
+.luan{font-size:14.5px;line-height:1.65}.luan h4{color:var(--dk);margin:14px 0 4px;font-size:15px}.luan p{margin:6px 0}.luan ul{padding-left:20px}.luan .loimo{font-style:italic;color:var(--pr)}.luan .loiket{font-style:italic;color:var(--mu);margin-top:12px}
+.ovd .cut::after{background:linear-gradient(rgba(240,244,248,0),var(--bg))}
 </style>
 </head>
 <body>
@@ -477,8 +482,8 @@ const BS=(()=>{
  function traCuu(k,v){
   v=String(v).split("/")[0].trim();
   const y=((DATA().yNghia||{})[k]||{})[v];if(y)return{tieuDe:"",html:"<p>"+esc(y).replace(/\n/g,"<br>")+"</p>"};
-  const F=((window.ND_FREE||{}).yNghia||{})[k];if(F&&F[v])return F[v];
   if(PAID&&PAID[k]&&PAID[k][v])return PAID[k][v];
+  const F=((window.ND_FREE||{}).yNghia||{})[k];if(F&&F[v])return F[v];
   return null}
  function lienKet(R){const rules=DATA().lienKet||[];if(!rules.length||!full())return[];
   const S=Object.assign({},R,{goc:x=>GOC[x]||reduceNumber(+x||0,false)});
@@ -493,6 +498,81 @@ const BS=(()=>{
  const TGT="Tam giác này nói về cảm xúc và tình cảm: khát khao thầm kín (Linh Hồn), chiếc áo bạn mặc khi bước ra thế giới (Nhân Cách), và phản xạ đầu tiên trước mọi tình huống (Thái Độ).";
  const noteDDSM=v=>`<b>Dùng đúng chỗ:</b> khi đi chuẩn năng lượng, Liên kết Đường Đời – Sứ Mệnh${v!==""?" số "+v:""} là năng lượng bạn dùng <b>ngoài đời</b>: trong công việc, xã hội và cách đối nhân xử thế. <b>Bài kiểm tra:</b> phần lớn chúng ta lại mang năng lượng này về dùng trong gia đình. Nhận ra điều đó và đưa nó về đúng sân khấu chính là một bài test trên hành trình chuyển hóa của bạn.`;
  const noteLHNC=v=>`<b>Dùng đúng chỗ:</b> khi đi chuẩn năng lượng, Liên kết Linh Hồn – Nhân Cách${v!==""?" số "+v:""} được thể hiện <b>trong gia đình, với người thân</b>. <b>Bài kiểm tra:</b> đa phần mọi người lại mang năng lượng này ra ngoài, áp dụng vào công việc, nên dễ gặp thử thách trong các mối quan hệ thân thiết.`;
+ // ---- Bài luận tổng về bộ số (chỉ người có mã Bộ số) ----
+ function baiLuan(R,y){
+  const D=PAID&&PAID._luan;if(!D)return"";
+  const b=x=>GOC[x]||x,grp=x=>{x=b(x);return[1,4,7,8].includes(x)?"L":[2,3,6,9].includes(x)?"C":"T"};
+  const GN={L:"Độc lập · Lý trí",C:"Cảm xúc · Kết nối",T:"Tự do · Biến động"};
+  const td=(k,n)=>{const e=PAID[k]&&PAID[k][String(n)];return e&&e.tieuDe.includes(" — ")?e.tieuDe.split(" — ").slice(1).join(" — "):""};
+  const lo=s=>s?s.charAt(0).toLowerCase()+s.slice(1):s;
+  const kd=k=>R.kd[k]?R.kd[k]+"/"+reduceNumber(R.kd[k],false):"";
+  const bh=n=>lo(td("baiHoc",n));
+  const p=a=>"<p>"+a.filter(Boolean).join(" ")+"</p>";
+  const ten=(NAME.trim().split(/\s+/).pop()||"").toLowerCase().replace(/^./,c=>c.toUpperCase());
+  const dd=R.duongDoi,sm=R.suMenh,tt=R.truongThanh,lh=R.linhHon,nc=R.nhanCach,th=R.thaiDo,l1=R.lkDDSM,l2=R.lkLHNC;
+  let h=`<p class="loimo">Thân gửi ${esc(ten)},</p>`;
+  // 1. Tam giác vàng
+  h+=`<h4>Chân dung của bạn qua Tam giác vàng</h4>`;
+  h+=p([`Bạn bước vào đời với <b>Đường Đời ${dd}</b>, như ${D.dd[dd]}.`,`Bài học lớn nhất cuộc đời mời bạn tốt nghiệp là <b>${D.les[b(dd)]}</b>.`,
+   kd("duongDoi")?`Đường Đời của bạn đi qua Bài Học ${kd("duongDoi")} (${bh(R.kd.duongDoi)}): đây là một vòng lặp bạn có thể gặp lại nhiều lần cho đến khi hoàn tất nó.`:""]);
+  let rel;if(b(dd)===b(sm))rel="Con đường và món quà của bạn cùng một tần số, nên khi bạn sống đúng với mình, công việc và bài học đời sống thường hòa làm một.";
+  else if(grp(dd)===grp(sm))rel=`Đường Đời và Sứ Mệnh cùng thuộc nhóm ${GN[grp(dd)]}, nên bài học và món quà của bạn khá dễ bắt nhịp với nhau.`;
+  else rel=`Đường Đời thuộc nhóm ${GN[grp(dd)]}, còn Sứ Mệnh thuộc nhóm ${GN[grp(sm)]}: bạn thường thấy mình bị kéo về hai phía, một bên là ${D.kw[b(dd)]}, một bên là ${D.kw[b(sm)]}.`;
+  h+=p([`Món quà bạn được trao để mang ra thế giới là <b>Sứ Mệnh ${sm}</b>: ${D.sm[sm]}.`,rel,
+   `Cây cầu nối bài học và món quà ấy là <b>Liên kết Đường Đời – Sứ Mệnh ${l1}</b>, ${lo(td("lkDDSM",l1))}.`,
+   kd("suMenh")?`Sứ Mệnh của bạn mang Bài Học ${kd("suMenh")} (${bh(R.kd.suMenh)}).`:""]);
+  h+=p([`Càng về sau, hoa trái bạn hướng tới là <b>Trưởng Thành ${tt}</b>: ${D.tt[tt]}.`,kd("truongThanh")?`Giai đoạn trưởng thành mang thêm Bài Học ${kd("truongThanh")} (${bh(R.kd.truongThanh)}).`:""]);
+  h+=p([`Ở trung tâm tam giác vàng là <b>Linh Hồn ${lh}</b>: sâu trong lòng, bạn khao khát ${D.lh[lh]}. Đây là động lực âm thầm sau mọi lựa chọn nghề nghiệp và cách bạn đối nhân xử thế.`,
+   grp(lh)===grp(dd)?"Khao khát ấy cùng nhịp với con đường bạn đi, nên khi làm đúng việc mình chọn, bạn thấy đủ đầy từ bên trong.":
+   `Khao khát ấy không cùng màu với con đường bạn đi, nên đôi khi bạn thành công bên ngoài mà vẫn thấy thiếu bên trong. Hãy để công việc của mình có chỗ cho ${D.kw[b(lh)]}.`]);
+  // 2. Tam giác tâm
+  h+=`<h4>Thế giới cảm xúc qua Tam giác tâm</h4>`;
+  h+=p([`Khi bước ra ngoài, người khác cảm nhận ở bạn một người ${D.nc[nc]} (<b>Nhân Cách ${nc}</b>).`,
+   `Trước một tình huống bất ngờ, phản xạ đầu tiên của bạn là ${D.td[th][0]} (<b>Thái Độ ${kd("thaiDo")||th}</b>); khi mệt hay bất an, phản xạ ấy dễ trượt thành ${D.td[th][1]}.`]);
+  let ln;if(l2===0)ln="Linh Hồn và Nhân Cách của bạn cùng tần số: con người bên trong và hình ảnh bên ngoài khá khớp nhau, nên người khác dễ hiểu đúng bạn.";
+  else if(grp(lh)!==grp(nc))ln=`Bên trong bạn khao khát ${D.kw[b(lh)]}, nhưng bên ngoài lại toát ra ${D.kw[b(nc)]}. Người mới gặp dễ hiểu lầm bạn, và chính bạn đôi khi mệt vì phải mặc một chiếc áo chưa vừa.`;
+  else ln="Con người bên trong và chiếc áo bên ngoài của bạn khá gần nhau, chỉ khác ở sắc độ.";
+  h+=p([ln,`Cây cầu giữa con người thật và chiếc áo ấy là <b>Liên kết Linh Hồn – Nhân Cách ${l2}</b>: ${lo(td("lkLHNC",l2))}.`,
+   kd("linhHon")?`Linh Hồn của bạn mang Bài Học ${kd("linhHon")} (${bh(R.kd.linhHon)}).`:"",kd("nhanCach")?`Nhân Cách của bạn mang Bài Học ${kd("nhanCach")} (${bh(R.kd.nhanCach)}).`:""]);
+  // 3. Hai tam giác gặp nhau
+  h+=`<h4>Khi hai tam giác gặp nhau</h4>`;
+  const dom=a=>{const c={L:0,C:0,T:0};a.forEach(x=>c[grp(x)]++);const m=Object.keys(c).sort((x,y)=>c[y]-c[x]);return c[m[0]]>=2?m[0]:"M"};
+  const g1=dom([dd,sm,tt]),g2=dom([lh,nc,th]);
+  const GG={"LC":"Ngoài đời, bạn vận hành bằng lý trí, cấu trúc và mục tiêu; trong tình cảm, bạn lại sống bằng cảm xúc và nhu cầu kết nối. Đây là một sự cân bằng đẹp nếu bạn biết chuyển vai: cứng cáp ở nơi làm việc, mềm mại khi về nhà.",
+   "CL":"Ngoài đời, bạn mềm mỏng, giàu cảm xúc và giỏi kết nối; nhưng trong tình cảm, bạn lại thận trọng, lý trí và giữ khoảng cách. Người thân có thể thấy bạn dành sự ấm áp cho người ngoài nhiều hơn cho họ.",
+   "LL":"Cả hai tam giác đều nghiêng về lý trí và tự chủ: bạn mạnh mẽ, rõ ràng, nhưng dễ bỏ quên cảm xúc của chính mình và của người thân. Bài tập của bạn là cho phép mình mềm lại.",
+   "CC":"Cả hai tam giác đều nghiêng về cảm xúc và kết nối: bạn sống bằng trái tim, nhưng dễ để cảm xúc chi phối cả chuyện công việc. Bài tập của bạn là thêm cấu trúc và ranh giới."};
+  let gg=GG[g1+g2];
+  if(!gg)gg=(g1==="T"||g2==="T")?"Năng lượng tự do của số 5 nổi bật trong bộ số của bạn: bạn linh hoạt, thích nghi nhanh, nhưng cần một vài mỏ neo để không bị cuốn theo mọi thay đổi.":"Hai tam giác của bạn đan nhiều màu năng lượng: bạn linh hoạt ở nhiều vai, nhưng cũng dễ thấy mình giằng co giữa các nhu cầu khác nhau.";
+  const core=[dd,sm,tt,lh,nc,th].map(b),cf=[[2,7,"cảm xúc và lý trí: trái tim muốn gần gũi nhưng đầu óc muốn phân tích, rút lui"],[5,4,"mong muốn và khuôn khổ: muốn tự do nhưng kỷ luật lại giữ chân"],[5,8,"tự do và trách nhiệm: muốn thoát ra nhưng gánh nặng công việc, tài chính níu lại"],[5,6,"tự do và gắn kết: muốn đi nhưng gia đình, tình cảm kéo về"],[9,8,"lý tưởng và vật chất: tầm nhìn rộng nhưng vướng vào những cấu trúc thực tế"]].filter(c=>core.includes(c[0])&&core.includes(c[1]));
+  h+=p([gg])+(cf.length?`<p>Những giằng co bạn có thể nhận ra trong mình:</p><ul>${cf.map(c=>"<li>"+c[2].replace(/^([^:]+):/,"<b>$1:</b>")+".</li>").join("")}</ul>`:"");
+  h+=`<div class="tgn">`+p([`<b>Dùng năng lượng đúng chỗ.</b> Liên kết Đường Đời – Sứ Mệnh ${l1} là năng lượng để bạn dùng ngoài đời. Nếu đem nó về nhà, ${D.nha[l1]}.`,
+   `Ngược lại, Liên kết Linh Hồn – Nhân Cách ${l2} là năng lượng dành cho gia đình và người thân. Nếu đem nó vào công việc, ${D.ngoai[l2]}, và những mối quan hệ thân thiết dễ trở thành nơi bạn gặp thử thách.`,
+   `Nhận ra mình đang dùng năng lượng nào, ở đâu, chính là một bài kiểm tra trên hành trình chuyển hóa của bạn.`])+`</div>`;
+  // 4. Nội lực
+  h+=`<h4>Nội lực và những mảnh ghép cần bồi đắp</h4>`;
+  const tq=R.thieu.map(x=>lo(td("thieu",x))).filter(Boolean);
+  h+=p([`Món quà bạn mang theo từ lúc chào đời là <b>Ngày Sinh ${kd("ngaySinh")||R.ngaySinh}</b>: ${lo(td("ngaySinh",R.ngaySinh))}.`,
+   `Khi gặp chuyện lớn, điểm tựa của bạn là <b>Cân Bằng ${R.canBang}</b>: ${lo(td("canBang",R.canBang))}.`,
+   `Khi ra quyết định, bạn thiên về ${lo(td("tuDuyLyTri",R.tuDuyLyTri))} (<b>Tư Duy Lý Trí ${R.tuDuyLyTri}</b>), và nội lực trước biến cố của bạn ở mức <b>Tiềm Thức ${R.tiemThuc}</b>: ${lo(td("tiemThuc",R.tiemThuc))}.`]);
+  h+=p([R.damMe.length?`Tên của bạn lặp lại nhiều năng lượng số ${R.damMe.join(" và ")}, cho bạn sở trường tự nhiên về ${R.damMe.map(x=>D.kw[x]).join(", ")}.`:"",
+   tq.length?`Những mảnh ghép bạn cần chủ động bồi đắp (số thiếu ${R.thieu.join(", ")}): ${tq.join("; ")}.`:"Họ tên của bạn có đủ chín năng lượng, một nền tảng khá cân bằng.",
+   Object.keys(R.kd).length?`Bộ số có Bài Học (Nợ Nghiệp) ở ${Object.keys(R.kd).map(k=>TEN[k]+" "+kd(k)).join(", ")}: đây là những vòng lặp cũ chờ được hoàn tất, không phải lời nguyền.`:"",
+   `Bạn thuộc <b>Thế Hệ ${R.theHe}</b>: ${lo(td("theHe",R.theHe))}.`]);
+  // 5. Thời gian
+  const age=new Date().getFullYear()-y,ci=age<=R.tuoi[0]?0:age<=R.tuoi[1]?1:age<=R.tuoi[2]?2:3;
+  const ncn=(PAID.namCN||{})[String(R.namCN)],txt=t=>{if(!ncn)return"";const i=ncn.html.indexOf("<strong>"+t+"</strong>");if(i<0)return"";const j=ncn.html.indexOf("</p>",i);return ncn.html.slice(i+t.length+17,j).trim()};
+  h+=`<h4>Bạn đang ở đâu trên hành trình</h4>`;
+  h+=p([`Năm nay bạn khoảng ${age} tuổi, đang đi qua <b>Chặng ${ci+1}</b> mang số ${R.chang[ci]}: ${lo(td("chang",R.chang[ci]))}, cùng <b>Thách Thức ${R.thachThuc[ci]}</b>: ${lo(td("thachThuc",R.thachThuc[ci]))}.`,
+   `Năm ${new Date().getFullYear()} là <b>Năm Cá Nhân ${R.namCN}</b> (${lo(td("namCN",R.namCN))}). ${txt("Thông điệp của năm.")}`]);
+  // 6. Lời khuyên
+  const vn=txt("Việc nên làm:");
+  h+=`<h4>Lời khuyên cho chặng này</h4><ul>`+[`<b>Ngoài đời:</b> ${td("lkDDSM",l1)}.`,`<b>Trong nhà:</b> ${td("lkLHNC",l2)}.`,
+   `<b>Bài học gốc:</b> mỗi ngày tập ${D.les[b(dd)]}.`,tq.length?`<b>Bồi đắp:</b> ${tq[0]}.`:"",vn?`<b>Năm nay:</b> ${vn}`:"",
+   `<b>Nuôi dưỡng Linh Hồn:</b> mỗi tuần dành riêng một khoảng thời gian cho khao khát ${D.lh[lh]}.`].filter(Boolean).map(x=>`<li>${x}</li>`).join("")+`</ul>`;
+  h+=`<p class="loiket">Bộ số không phải bản án định sẵn, mà là tấm bản đồ. Những con số cho bạn biết địa hình; còn đi con đường nào, đi nhanh hay chậm, là lựa chọn của bạn. Hiểu mình là bước đầu tiên để sống tự do.</p>`;
+  return h}
+ const thanBai=t=>t?(t.cut&&!full()?`<div class="cut">${t.html}</div><div class="more">🔒 Phần còn lại của luận giải (khoảng 30%) dành cho người đã kích hoạt Bộ số cá nhân. Nhập mã ở khung "Bạn đang xem bản miễn phí" hoặc liên hệ để được mở khóa.</div>`:t.html):"";
  function render(name,d,m,y){
   ARGS=[name,d,m,y];R=calc(name,d,m,y);NAME=name.toUpperCase();
   const F=full(),age=i=>i==0?`0–${R.tuoi[0]}t`:i==3?`${R.tuoi[2]+1}t+`:`${R.tuoi[i-1]+1}–${R.tuoi[i]}t`;
@@ -514,7 +594,7 @@ const BS=(()=>{
    det+=`<details class="cs"><summary><span>${esc(lb||TEN[k])}</span><b class="${R.kd[k]&&ok?"kd":""}">${ok?esc(sv):"🔒"}</b>${t&&t.tieuDe?`<i>${esc(t.tieuDe.replace(/^.*? — /,""))}</i>`:""}</summary><div class="cb">`+
     (ok?(gt.gioiThieu?`<details class="gt"><summary>Chỉ số ${esc(gt.ten)} là gì?</summary>${gt.gioiThieu}</details>`:"")+
      (k==="lkDDSM"?`<div class="tgn">${noteDDSM(v)}</div>`:k==="lkLHNC"?`<div class="tgn">${noteLHNC(v)}</div>`:"")+
-     (t?t.html:`<p class="note">${F?"Đang tải nội dung…":"Nội dung đang được cập nhật."}</p>`)
+     (t?thanBai(t):`<p class="note">${F?"Đang tải nội dung…":"Nội dung đang được cập nhật."}</p>`)
     :`<p class="note">Phần này dành cho người đã kích hoạt Bộ số cá nhân. Vui lòng liên hệ để được mở khóa.</p>`)+`</div></details>`});
   const lk=lienKet(R);
   const free=F?"":`<div class="sec freebox noprint"><h2>Bạn đang xem bản miễn phí</h2><p>Bạn đang xem miễn phí 3 chỉ số cốt lõi: <b>Đường Đời, Sứ Mệnh và Linh Hồn</b>. Để mở toàn bộ bộ số (hai tam giác, nội lực, thời gian, bài học…), hãy nhập mã kích hoạt Bộ số cá nhân hoặc liên hệ để được tư vấn.</p><input id="frcode" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button id="frok">Mở khóa</button><div id="frmsg" class="note"></div></div>`;
@@ -522,6 +602,7 @@ const BS=(()=>{
 <div class="noprint" style="text-align:center;margin:6px 0"><button id="prtB" class="chip">Lưu PDF A4</button> <button id="allB" class="chip">Mở tất cả luận giải</button> <span id="pmsgB" class="note"></span></div>
 <p class="note noprint" style="text-align:center">Chạm vào từng con số để đọc giải nghĩa.</p>
 ${free}
+<div class="sec luan"><h2>Bài luận tổng về bộ số của bạn</h2>${F?(PAID?baiLuan(R,y):`<p class="note">Đang tải bài luận…</p>`):`<p>Bài luận tổng đan tất cả các con số của bạn thành một câu chuyện liền mạch: chân dung qua Tam giác vàng, thế giới cảm xúc qua Tam giác tâm, hai tam giác nâng đỡ hay giằng co nhau ra sao, nội lực, giai đoạn hiện tại và lời khuyên dành riêng cho bạn.</p><div class="more">🔒 Bài luận tổng dành cho người đã kích hoạt Bộ số cá nhân.</div>`}</div>
 <div class="sec tg gold"><h2>Tam giác vàng · Sự nghiệp & đối nhân xử thế</h2><div class="tri"><svg viewBox="0 0 300 250" aria-hidden="true"><polygon points="150,28 34,222 266,222" fill="rgba(234,179,8,.10)" stroke="#d4a017" stroke-width="3" stroke-linejoin="round"/></svg>${node("duongDoi","t1",R.duongDoi)}${node("suMenh","t2",R.suMenh)}${node("truongThanh","t3",R.truongThanh)}${node("linhHon","tc",R.linhHon)}</div><p class="tgd">${TGV}</p><div class="bsg c1">${card("lkDDSM",R.lkDDSM)}</div><div class="tgn">${noteDDSM(F?R.lkDDSM:"")}</div></div>
 <div class="sec tg heart"><h2>Tam giác tâm · Cảm xúc & tình cảm</h2><div class="tri"><svg viewBox="0 0 300 250" aria-hidden="true"><polygon points="150,28 34,222 266,222" fill="rgba(236,72,153,.08)" stroke="#db2777" stroke-width="3" stroke-linejoin="round"/></svg>${node("linhHon","t1",R.linhHon)}${node("nhanCach","t2",R.nhanCach)}${node("thaiDo","t3",R.thaiDo)}</div><p class="tgd">${TGT}</p><div class="bsg c1">${card("lkLHNC",R.lkLHNC)}</div><div class="tgn">${noteLHNC(F?R.lkLHNC:"")}</div></div>
 <div class="sec s2"><h2>Nền tảng & nội lực</h2><div class="bsg c3">${card("ngaySinh",R.ngaySinh)}${card("theHe",R.theHe)}${card("canBang",R.canBang)}${card("tuDuyLyTri",R.tuDuyLyTri,"Tư Duy")}${card("tiemThuc",R.tiemThuc,"Tiềm Thức")}${card("damMe",R.damMe)}${card("thieu",R.thieu)}</div>${F?`<p class="note" style="margin-top:6px">${bh.length?"<b>Bài Học (Nợ Nghiệp):</b> "+bh.join(" · "):"Bộ số không có Bài Học (Nợ Nghiệp)."}</p>`:""}</div>
@@ -540,7 +621,7 @@ ${lk.length?`<div class="sec det"><h2>Luận giải liên kết các số</h2>${
   if(!mo(k)||v===""){$("ovl").textContent=TEN[k]||"";$("ovn").textContent="🔒";$("ovd").innerHTML=`<p>Phần này dành cho người đã kích hoạt Bộ số cá nhân. Hãy nhập mã kích hoạt hoặc liên hệ để được mở khóa.</p>`;$("ov").classList.add("on");return}
   const vs=String(v).split(/,\s*/).filter(Boolean);let h="",tt="";
   vs.forEach(x=>{const t=traCuu(k,x);if(vs.length>1)h+=`<h4>Số ${esc(x)}</h4>`;else if(t&&t.tieuDe)tt=t.tieuDe.replace(/^.*? — /,"");
-   h+=t?t.html:`<p class="note">${full()&&!PAID?"Đang tải nội dung…":"Nội dung đang được cập nhật."}</p>`});
+   h+=t?thanBai(t):`<p class="note">${full()&&!PAID?"Đang tải nội dung…":"Nội dung đang được cập nhật."}</p>`});
   if(k==="lkDDSM")h=`<div class="tgn">${noteDDSM(v)}</div>`+h;if(k==="lkLHNC")h=`<div class="tgn">${noteLHNC(v)}</div>`+h;
   $("ovl").textContent=(TEN[k]||"")+(tt?" · "+tt:"");$("ovn").textContent=vs.length>1?vs.join(", "):hienThi(k,v);$("ovd").innerHTML=h;$("ovd").scrollTop=0;$("ov").classList.add("on");
   if(full()&&!PAID&&LIC.key())napNoiDung().then(p=>{if(p&&$("ov").classList.contains("on"))popup(k,v)})}
