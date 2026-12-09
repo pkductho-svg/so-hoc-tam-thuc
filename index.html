@@ -7,6 +7,7 @@
 <link rel="manifest" href="manifest.webmanifest">
 <script src="config.js"></script>
 <script src="du-lieu-bo-so.js"></script>
+<script src="noi-dung-mien-phi.js"></script>
 <script src="html2pdf.bundle.min.js" defer></script>
 <meta name="theme-color" content="#1e1b4b">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -114,10 +115,40 @@ body::before{content:"";position:fixed;left:50%;top:50%;width:min(92vw,620px);he
 .pv iframe{flex:1;width:100%;max-width:1000px;margin:0 auto;border:0;border-radius:10px;background:#fff}
 @media print{.pv{display:none!important}}
 @media print{.zalo,.ov,.tabs,#lockbox,.book,.brand,.apph,.tagl{display:none!important}html,body{-webkit-print-color-adjust:exact;print-color-adjust:exact;background:#fff}body::before{animation:none;opacity:.14;position:fixed}.wrap{background:transparent;box-shadow:none;padding:0}.sec{background:rgba(255,255,255,.6)}.pdfonly{display:block!important}}
+
+/* ---- Bộ số theo hai tam giác ---- */
+.ovb{max-width:560px}
+.ovd{white-space:normal;max-height:none}
+.ovd h4{margin:12px 0 4px;color:var(--dk);font-size:15px}.ovd h5{margin:10px 0 4px;color:var(--pr);font-size:14px}
+.ovd p{margin:6px 0}.ovd ul,.ovd ol{padding-left:20px;margin:6px 0}.ovd li{margin:3px 0}
+.ovd table,.cb table{border-collapse:collapse;width:100%;font-size:13px}.ovd td,.ovd th,.cb td,.cb th{border:1px solid var(--bd);padding:4px 6px;text-align:left}
+.tri{position:relative;width:100%;max-width:320px;margin:4px auto 0;aspect-ratio:300/250}
+.tri svg{position:absolute;inset:0;width:100%;height:100%}
+.tv{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;cursor:pointer;min-width:76px}
+.tv b{display:flex;align-items:center;justify-content:center;min-width:46px;height:46px;padding:0 6px;border-radius:23px;background:#fff;border:2px solid #d4a017;font-size:1.15rem;color:var(--dk);box-shadow:0 2px 8px #0001}
+.heart .tv b{border-color:#db2777}
+.tv span{font-size:11.5px;color:var(--mu);margin-top:2px;white-space:nowrap;background:rgba(255,255,255,.85);border-radius:6px;padding:0 4px}
+.tv.t1{left:50%;top:13%}.tv.t2{left:13%;top:88%}.tv.t3{left:87%;top:88%}.tv.tc{left:50%;top:60%}
+.tv.tc b{background:linear-gradient(135deg,#fde68a,#fbbf24);border-color:#b45309}
+.tgd{font-size:13px;color:var(--tx);margin:8px 0 6px;text-align:center}
+.bsg.c1{grid-template-columns:1fr;max-width:420px;margin:0 auto}
+.tgn{font-size:13px;line-height:1.5;background:#fffbeb;border-left:3px solid #d4a017;border-radius:8px;padding:8px 10px;margin:8px 0;text-align:left}
+.heart .tgn{background:#fdf2f8;border-color:#db2777}
+.det .dg{margin:14px 0 4px;color:var(--dk);text-transform:uppercase;font-size:13px;letter-spacing:.3px}
+details.cs{border:1px solid var(--bd);border-radius:10px;margin:6px 0;background:var(--card)}
+details.cs>summary{cursor:pointer;padding:8px 10px;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px;list-style:none}
+details.cs>summary::-webkit-details-marker{display:none}
+details.cs>summary::before{content:"▸";color:var(--pr)}details.cs[open]>summary::before{content:"▾"}
+details.cs>summary span{font-weight:600}details.cs>summary b{color:var(--pr)}details.cs>summary i{flex:1 1 100%;font-size:12.5px;color:var(--mu);font-style:normal;padding-left:16px}
+.cb{padding:0 12px 10px;font-size:14px;line-height:1.55}.cb h4{color:var(--dk);margin:12px 0 4px;font-size:14.5px}.cb h5{color:var(--pr);margin:10px 0 4px;font-size:14px}.cb p{margin:6px 0}.cb ul,.cb ol{padding-left:20px}
+details.gt{background:var(--hl);border-radius:8px;padding:6px 10px;margin:4px 0 8px;font-size:13px}details.gt summary{cursor:pointer;color:var(--pr);font-weight:600}
+.freebox{border-color:#d4a017;background:#fffbeb}.freebox input{margin:6px 0}
+.gfree{margin-top:10px;background:linear-gradient(135deg,#d4a017,#f59e0b)!important}
+.pdfroot details.cs>summary::before{content:""}.pdfroot .tv span{background:#fff}
 </style>
 </head>
 <body>
-<div id="gate" hidden><img class="glogo" src="logo-tron.png" alt="Hatha Insight"><div class="gb"><h2>Kích hoạt ứng dụng</h2><p>Nhập mã kích hoạt do người bán cung cấp để sử dụng. Mã chỉ dùng được trên số thiết bị giới hạn.</p><input id="gcode" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button id="gok">Kích hoạt</button><div id="gmsg"></div></div></div>
+<div id="gate" hidden><img class="glogo" src="logo-tron.png" alt="Hatha Insight"><div class="gb"><h2>Kích hoạt ứng dụng</h2><p>Nhập mã kích hoạt do người bán cung cấp để sử dụng. Mã chỉ dùng được trên số thiết bị giới hạn.</p><input id="gcode" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button id="gok">Kích hoạt</button><div id="gmsg"></div><button id="gfree" class="gfree">Xem miễn phí 3 chỉ số cốt lõi</button><p class="note">Đường Đời · Sứ Mệnh · Linh Hồn</p></div></div>
 <div class="wrap">
 <div class="brand"><img src="logo-tron.png" alt="Hatha Insight"></div>
 <h1 class="apph" id="appTen">Số Học Tâm Thức</h1>
@@ -381,9 +412,13 @@ const BS=(()=>{
  function analyzeWord(word){const vowels=[],consonants=[],bv=["A","E","I","O","U"];
   for(let i=0;i<word.length;i++){const c=word[i];if(bv.includes(c))vowels.push(c);else if(c==="Y"){let o=false;for(let j=0;j<word.length;j++)if(bv.includes(word[j])){o=true;break}if(!o)vowels.push(c);else consonants.push(c)}else if(M[c])consonants.push(c)}
   return{vowels,consonants}}
+ const KMN=[13,14,16,19];
+ // Trả về số Bài Học (13/14/16/19) nếu tổng thô đi qua nó trước khi rút gọn
+ function quaBaiHoc(raw){let n=raw;while(n>9){if(KMN.includes(n))return n;if(isMasterNumber(n))return 0;let s=0;while(n>0){s+=n%10;n=Math.floor(n/10)}n=s}return 0}
  function calc(fullName,dayRaw,monthRaw,yearRaw){
   const dBasic=reduceNumber(dayRaw,false),mBasic=reduceNumber(monthRaw,false),yBasic=reduceNumber(yearRaw,false);
-  const duongDoi=reduceNumber(reduceNumber(dayRaw,true)+reduceNumber(monthRaw,true)+reduceNumber(yearRaw,true),true);
+  const ddRaw=reduceNumber(dayRaw,true)+reduceNumber(monthRaw,true)+reduceNumber(yearRaw,true);
+  const duongDoi=reduceNumber(ddRaw,true);
   const words=removeVietnameseTones(fullName).trim().split(/\s+/);
   const wv=[],vw=[],cs=[],first=[],present={},counts={};let maxCount=0;
   words.forEach(word=>{if(word.length>0&&M[word[0]])first.push(M[word[0]]);
@@ -396,9 +431,11 @@ const BS=(()=>{
   const truongThanh=reduceNumber(duongDoi+suMenh,true);
   const linhHon=reduceNumber(sum(vw),true),nhanCach=reduceNumber(sum(cs),true);
   const lkLHNC=Math.abs(reduceNumber(linhHon,false)-reduceNumber(nhanCach,false));
-  const canBang=reduceNumber(sum(first),true);
+  const canBang=reduceNumber(sum(first),false);
   const ten=words[words.length-1]||"";let ts=0;for(const ch of ten)ts+=M[ch]||0;
   const tuDuyLyTri=reduceNumber(reduceNumber(ts,true)+dBasic,true);
+  const tdRaw=reduceNumber(dayRaw,true)+reduceNumber(monthRaw,true),thaiDo=reduceNumber(tdRaw,true);
+  const theHe=reduceNumber(yearRaw,true);
   const thieu=[];for(let i=1;i<=9;i++)if(!present[i])thieu.push(i);
   const damMe=[];if(maxCount>1)for(const k in counts)if(counts[k]===maxCount)damMe.push(+k);
   const now=new Date(),cy=now.getFullYear(),cm=now.getMonth()+1,cd=now.getDate();
@@ -406,67 +443,110 @@ const BS=(()=>{
   const c1=reduceNumber(dBasic+mBasic,true),c2=reduceNumber(dBasic+yBasic,true),c3=reduceNumber(c1+c2,true),c4=reduceNumber(mBasic+yBasic,true);
   const t1=36-reduceNumber(duongDoi,false);
   const tt1=Math.abs(dBasic-mBasic),tt2=Math.abs(dBasic-yBasic),tt3=Math.abs(tt1-tt2),tt4=Math.abs(mBasic-yBasic);
-  return{duongDoi,suMenh,lkDDSM,truongThanh,linhHon,nhanCach,lkLHNC,canBang,tuDuyLyTri,ngaySinh:reduceNumber(dayRaw,true),
-   tiemThuc:9-thieu.length,damMe,thieu,namCN,thangCN,ngayCN,chang:[c1,c2,c3,c4],thachThuc:[tt1,tt2,tt3,tt4],
+  // Bài Học (Nợ Nghiệp)
+  const kd={};
+  const ddK=quaBaiHoc(ddRaw);if(ddK)kd.duongDoi=ddK;
+  const smK=quaBaiHoc(sum(wv));if(smK)kd.suMenh=smK;
+  const lhK=quaBaiHoc(sum(vw));if(lhK)kd.linhHon=lhK;
+  const ncK=quaBaiHoc(sum(cs));if(ncK)kd.nhanCach=ncK;
+  const tdK=quaBaiHoc(tdRaw);if(tdK)kd.thaiDo=tdK;
+  if(KMN.includes(dayRaw))kd.ngaySinh=dayRaw;
+  if(truongThanh===7){const t=duongDoi+suMenh;if([16,25,34,43].includes(t))kd.truongThanh=16;else if(KMN.includes(t))kd.truongThanh=t}
+  else{const t=quaBaiHoc(duongDoi+suMenh);if(t)kd.truongThanh=t}
+  return{duongDoi,suMenh,lkDDSM,truongThanh,linhHon,nhanCach,lkLHNC,canBang,tuDuyLyTri,thaiDo,theHe,ngaySinh:reduceNumber(dayRaw,true),
+   tiemThuc:9-thieu.length,damMe,thieu,namCN,thangCN,ngayCN,chang:[c1,c2,c3,c4],thachThuc:[tt1,tt2,tt3,tt4],kd,
    tuoi:[t1,t1+9,t1+18,t1+27],ngayTra:`${cd}/${cm}/${cy}`,day:dayRaw};
  }
- // Hiển thị nợ nghiệp: giữ nguyên quy tắc của bản gốc
- function karmic(k,val,R){let s=String(val),kd=false;const KM={13:"13/4",14:"14/5",16:"16/7",19:"19/1"};
-  if(k==="ngaySinh"&&KM[R.day]){s=KM[R.day];kd=true}
-  if(k==="truongThanh"&&+val===7){const t=R.duongDoi+R.suMenh;if([16,25,34,43].includes(t)){s="16/7";kd=true}if(KM[t]&&t!==16){s=KM[t];kd=true}}
-  return{s,kd}}
- const ITEMS=[["duongDoi","1. Đường Đời"],["suMenh","2. Sứ Mệnh"],["lkDDSM","3. LK Đường Đời – Sứ Mệnh","3. LK ĐĐ – SM"],["truongThanh","4. Trưởng Thành"],["linhHon","5. Linh Hồn"],["nhanCach","6. Nhân Cách"],["lkLHNC","7. LK Linh Hồn – Nhân Cách","7. LK LH – NC"],["canBang","8. Cân Bằng"],["tuDuyLyTri","9. Tư Duy Lý Trí"],["ngaySinh","19. Ngày Sinh"]];
+ const TEN={duongDoi:"Đường Đời",suMenh:"Sứ Mệnh",linhHon:"Linh Hồn",truongThanh:"Trưởng Thành",lkDDSM:"Liên kết Đường Đời – Sứ Mệnh",nhanCach:"Nhân Cách",thaiDo:"Thái Độ",lkLHNC:"Liên kết Linh Hồn – Nhân Cách",ngaySinh:"Ngày Sinh",theHe:"Thế Hệ",canBang:"Cân Bằng",tuDuyLyTri:"Tư Duy Lý Trí",tiemThuc:"Sức Mạnh Tiềm Thức",damMe:"Đam Mê",thieu:"Số Thiếu",baiHoc:"Bài Học (Nợ Nghiệp)",chang:"Chặng",thachThuc:"Thách Thức",namCN:"Năm Cá Nhân",thangCN:"Tháng Cá Nhân",ngayCN:"Ngày Cá Nhân"};
+ const FREE=["duongDoi","suMenh","linhHon"];
  const DATA=()=>window.BOSO_DATA||{};
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
- // Tra cứu: nghĩa riêng của chỉ số → nghĩa chung của con số
- function traCuu(k,v){const D=DATA(),y=(D.yNghia||{})[k]||{},g=D.soChung||{};v=String(v).trim();const b=v.includes("/")?v.split("/")[1]:null;
-  if(y[v])return{t:y[v],rieng:true};if(g[v])return{t:g[v],rieng:false};if(b&&y[b])return{t:y[b],rieng:true};if(b&&g[b])return{t:g[b],rieng:false};return{t:"",rieng:false}}
  const GOC={11:2,22:4,33:6};
- function lienKet(R){const rules=DATA().lienKet||[];if(!rules.length)return[];
+ const full=()=>can("boso");
+ const mo=k=>FREE.includes(k)||full();
+ // ---- Nội dung: phần miễn phí (noi-dung-mien-phi.js) + phần mã hóa (noi-dung.enc.json) ----
+ let PAID=null,LOADING=null;
+ function napNoiDung(){
+  if(PAID)return Promise.resolve(PAID);const k=LIC.key();if(!k||!window.crypto||!crypto.subtle)return Promise.resolve(null);
+  if(!LOADING)LOADING=(async()=>{const r=await fetch("noi-dung.enc.json?v="+(window.ND_FREE&&ND_FREE.phienBan||1),{cache:"no-store"});if(!r.ok)throw new Error("tải");const o=await r.json();
+   const b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));const key=await crypto.subtle.importKey("raw",b(k),"AES-GCM",false,["decrypt"]);
+   const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b(o.i)},key,b(o.c));PAID=JSON.parse(new TextDecoder().decode(pt));return PAID})().catch(e=>{console.error(e);LOADING=null;return null});
+  return LOADING}
+ function gioiThieu(k){const c=((window.ND_FREE||{}).chiSo||{})[k];return c||{ten:TEN[k],phu:"",gioiThieu:""}}
+ // Tra cứu: nội dung tự điền trong du-lieu-bo-so.js (nếu có) → nội dung sách
+ function traCuu(k,v){
+  v=String(v).split("/")[0].trim();
+  const y=((DATA().yNghia||{})[k]||{})[v];if(y)return{tieuDe:"",html:"<p>"+esc(y).replace(/\n/g,"<br>")+"</p>"};
+  const F=((window.ND_FREE||{}).yNghia||{})[k];if(F&&F[v])return F[v];
+  if(PAID&&PAID[k]&&PAID[k][v])return PAID[k][v];
+  return null}
+ function lienKet(R){const rules=DATA().lienKet||[];if(!rules.length||!full())return[];
   const S=Object.assign({},R,{goc:x=>GOC[x]||reduceNumber(+x||0,false)});
   const core=["duongDoi","suMenh","truongThanh","linhHon","nhanCach","canBang","tuDuyLyTri","ngaySinh"].map(k=>S.goc(R[k]));S.co=x=>core.includes(x);
   return rules.map(r=>{try{if(r.dieuKien(S))return{ten:r.ten||"",nd:typeof r.noiDung=="function"?r.noiDung(S):r.noiDung}}catch(e){console.log("Lỗi quy tắc liên kết:",r.ten,e)}return null}).filter(Boolean)}
- let R=null,NAME="";
- const card=(k,l,v,s,kd)=>`<div class="bc" data-k="${k}" data-l="${esc(l)}" data-v="${esc(v)}"><span>${esc(s||l)}</span><b class="${kd?"kd":""}">${esc(v)}</b></div>`;
+ let R=null,NAME="",ARGS=null;
+ // Giá trị hiển thị (kèm Bài Học / số gốc của số chủ)
+ function hienThi(k,v){if(R&&R.kd[k])return R.kd[k]+"/"+v;if(k==="theHe"&&GOC[v])return v+"/"+GOC[v];return String(v)}
+ const node=(k,cls,v)=>{const ok=mo(k),s=ok?hienThi(k,v):"🔒";return`<div class="tv ${cls}" data-k="${k}" data-v="${esc(ok?v:"")}"><b class="${ok&&R.kd[k]?"kd":""}">${esc(s)}</b><span>${TEN[k]}</span></div>`};
+ const card=(k,v,lb)=>{const ok=mo(k),s=ok?(Array.isArray(v)?(v.join(", ")||"–"):hienThi(k,v)):"🔒";return`<div class="bc" data-k="${k}" data-v="${esc(ok?(Array.isArray(v)?v.join(","):v):"")}"><span>${esc(lb||TEN[k])}</span><b class="${ok&&R.kd[k]?"kd":""}">${esc(s)}</b></div>`};
+ const TGV="Tam giác này nói về sự nghiệp và cách đối nhân xử thế: con đường bạn đi (Đường Đời), món quà bạn trao (Sứ Mệnh), hoa trái của tuổi chín (Trưởng Thành), và ở trung tâm là khát khao bên trong (Linh Hồn) dẫn dắt cả ba.";
+ const TGT="Tam giác này nói về cảm xúc và tình cảm: khát khao thầm kín (Linh Hồn), chiếc áo bạn mặc khi bước ra thế giới (Nhân Cách), và phản xạ đầu tiên trước mọi tình huống (Thái Độ).";
+ const noteDDSM=v=>`<b>Dùng đúng chỗ:</b> khi đi chuẩn năng lượng, Liên kết Đường Đời – Sứ Mệnh${v!==""?" số "+v:""} là năng lượng bạn dùng <b>ngoài đời</b>: trong công việc, xã hội và cách đối nhân xử thế. <b>Bài kiểm tra:</b> phần lớn chúng ta lại mang năng lượng này về dùng trong gia đình. Nhận ra điều đó và đưa nó về đúng sân khấu chính là một bài test trên hành trình chuyển hóa của bạn.`;
+ const noteLHNC=v=>`<b>Dùng đúng chỗ:</b> khi đi chuẩn năng lượng, Liên kết Linh Hồn – Nhân Cách${v!==""?" số "+v:""} được thể hiện <b>trong gia đình, với người thân</b>. <b>Bài kiểm tra:</b> đa phần mọi người lại mang năng lượng này ra ngoài, áp dụng vào công việc, nên dễ gặp thử thách trong các mối quan hệ thân thiết.`;
  function render(name,d,m,y){
-  R=calc(name,d,m,y);NAME=name.toUpperCase();const D=DATA(),cs=D.chiSo||{};
-  const core=ITEMS.map(([k,l,s])=>{const x=karmic(k,R[k],R);return card(k,l,x.s,s,x.kd)}).join("");
-  const dm=R.damMe.join(", ")||"Không có số vượt trội",th=R.thieu.join(", ")||"Không thiếu số nào";
-  const age=i=>i==0?`0–${R.tuoi[0]}t`:i==3?`${R.tuoi[2]+1}t+`:`${R.tuoi[i-1]+1}–${R.tuoi[i]}t`;
-  const rows=[0,1,2,3].map(i=>`<tr><td><b>C${i+1}</b> (${age(i)})</td><td class="tcl" data-k="chang" data-l="Chặng ${i+1}" data-v="${R.chang[i]}">${R.chang[i]}</td><td class="tcl kd" data-k="thachThuc" data-l="Thách Thức Chặng ${i+1}" data-v="${R.thachThuc[i]}">${R.thachThuc[i]}</td></tr>`).join("");
-  // luận giải chi tiết: chỉ hiện các ô đã có nội dung riêng trong kho dữ liệu
-  const list=[...ITEMS.map(([k,l])=>[k,l,karmic(k,R[k],R).s]),["tiemThuc","10. Sức Mạnh Tiềm Thức",R.tiemThuc],...R.damMe.map(x=>["damMe","11. Đam Mê",x]),...R.thieu.map(x=>["thieu","12. Số Thiếu",x]),["namCN","13. Năm Cá Nhân",R.namCN],["thangCN","14. Tháng Cá Nhân",R.thangCN],["ngayCN","15. Ngày Cá Nhân",R.ngayCN],...R.chang.map((x,i)=>["chang","Chặng "+(i+1),x]),...R.thachThuc.map((x,i)=>["thachThuc","Thách Thức Chặng "+(i+1),x])];
-  const det=list.map(([k,l,v])=>{const t=traCuu(k,v);if(!t.rieng)return"";const mt=(cs[k]||{}).moTa;return`<h3>${esc(l)}: ${esc(v)}</h3>${mt?`<p class="note">${esc(mt)}</p>`:""}<p>${esc(t.t).replace(/\n/g,"<br>")}</p>`}).join("");
+  ARGS=[name,d,m,y];R=calc(name,d,m,y);NAME=name.toUpperCase();
+  const F=full(),age=i=>i==0?`0–${R.tuoi[0]}t`:i==3?`${R.tuoi[2]+1}t+`:`${R.tuoi[i-1]+1}–${R.tuoi[i]}t`;
+  const rows=[0,1,2,3].map(i=>`<tr><td><b>C${i+1}</b> (${age(i)})</td><td class="tcl" data-k="chang" data-v="${F?R.chang[i]:""}">${F?R.chang[i]:"🔒"}</td><td class="tcl kd" data-k="thachThuc" data-v="${F?R.thachThuc[i]:""}">${F?R.thachThuc[i]:"🔒"}</td></tr>`).join("");
+  const bh=Object.keys(R.kd).map(k=>`${R.kd[k]}/${reduceNumber(R.kd[k],false)} ở ${TEN[k]}`);
+  // Danh sách luận giải chi tiết theo nhóm
+  const L=[];const add=(g,k,v,lb)=>L.push({g,k,v,lb});
+  add("Tam giác vàng","duongDoi",R.duongDoi);add("Tam giác vàng","suMenh",R.suMenh);add("Tam giác vàng","truongThanh",R.truongThanh);add("Tam giác vàng","linhHon",R.linhHon);add("Tam giác vàng","lkDDSM",R.lkDDSM);
+  add("Tam giác tâm","nhanCach",R.nhanCach);add("Tam giác tâm","thaiDo",R.thaiDo);add("Tam giác tâm","lkLHNC",R.lkLHNC);
+  add("Nền tảng","ngaySinh",R.ngaySinh);add("Nền tảng","theHe",R.theHe);
+  add("Nội lực","canBang",R.canBang);add("Nội lực","tuDuyLyTri",R.tuDuyLyTri);add("Nội lực","tiemThuc",R.tiemThuc);
+  R.damMe.forEach(x=>add("Nội lực","damMe",x));R.thieu.forEach(x=>add("Nội lực","thieu",x));
+  [...new Set(Object.values(R.kd))].forEach(x=>add("Nội lực","baiHoc",x,"Bài Học "+x+"/"+reduceNumber(x,false)));
+  R.chang.forEach((x,i)=>add("Thời gian","chang",x,"Chặng "+(i+1)+" ("+age(i)+")"));R.thachThuc.forEach((x,i)=>add("Thời gian","thachThuc",x,"Thách Thức "+(i+1)));
+  add("Thời gian","namCN",R.namCN);add("Thời gian","thangCN",R.thangCN);add("Thời gian","ngayCN",R.ngayCN);
+  let g0="",det="";
+  L.forEach(({g,k,v,lb})=>{if(g!==g0){det+=`<h3 class="dg">${g}</h3>`;g0=g}
+   const ok=mo(k),t=ok?traCuu(k,v):null,gt=gioiThieu(k),sv=hienThi(k,v);
+   det+=`<details class="cs"><summary><span>${esc(lb||TEN[k])}</span><b class="${R.kd[k]&&ok?"kd":""}">${ok?esc(sv):"🔒"}</b>${t&&t.tieuDe?`<i>${esc(t.tieuDe.replace(/^.*? — /,""))}</i>`:""}</summary><div class="cb">`+
+    (ok?(gt.gioiThieu?`<details class="gt"><summary>Chỉ số ${esc(gt.ten)} là gì?</summary>${gt.gioiThieu}</details>`:"")+
+     (k==="lkDDSM"?`<div class="tgn">${noteDDSM(v)}</div>`:k==="lkLHNC"?`<div class="tgn">${noteLHNC(v)}</div>`:"")+
+     (t?t.html:`<p class="note">${F?"Đang tải nội dung…":"Nội dung đang được cập nhật."}</p>`)
+    :`<p class="note">Phần này dành cho người đã kích hoạt Bộ số cá nhân. Vui lòng liên hệ để được mở khóa.</p>`)+`</div></details>`});
   const lk=lienKet(R);
+  const free=F?"":`<div class="sec freebox noprint"><h2>Bạn đang xem bản miễn phí</h2><p>Bạn đang xem miễn phí 3 chỉ số cốt lõi: <b>Đường Đời, Sứ Mệnh và Linh Hồn</b>. Để mở toàn bộ bộ số (hai tam giác, nội lực, thời gian, bài học…), hãy nhập mã kích hoạt Bộ số cá nhân hoặc liên hệ để được tư vấn.</p><input id="frcode" placeholder="XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters"><button id="frok">Mở khóa</button><div id="frmsg" class="note"></div></div>`;
   $("outB").innerHTML=`<div class="pdfonly pdfhead"><img src="logo-tron.png" alt=""><div>HATHA INSIGHT</div></div><h1>${esc(NAME)}</h1><p class="sub">Sinh ${d}/${m}/${y} · Bộ số cá nhân · Ngày tra cứu: ${R.ngayTra}</p>
-<div class="noprint" style="text-align:center;margin:6px 0"><button id="prtB" class="chip">Lưu PDF A4</button> <span id="pmsgB" class="note"></span></div>
-<p class="note noprint" style="text-align:center">Chạm vào từng chỉ số để xem giải nghĩa.</p>
-<div class="sec s1"><h2>Chỉ số cốt lõi & tính cách</h2><div class="bsg">${core}</div></div>
-<div class="sec s2"><h2>Năng lực & ưu nhược điểm</h2><div class="bsg c3">${card("tiemThuc","10. Sức Mạnh Tiềm Thức",R.tiemThuc,"10. Tiềm Thức")}${card("damMe","11. Chỉ Số Đam Mê",dm,"11. Đam Mê")}${card("thieu","12. Chỉ Số Thiếu",th,"12. Số Thiếu")}</div></div>
-<div class="sec s3"><h2>Dự báo cá nhân hiện tại</h2><div class="bsg c3">${card("namCN","13. Năm Cá Nhân",R.namCN,"13. Năm CN")}${card("thangCN","14. Tháng Cá Nhân",R.thangCN,"14. Tháng CN")}${card("ngayCN","15. Ngày Cá Nhân",R.ngayCN,"15. Ngày CN")}</div></div>
+<div class="noprint" style="text-align:center;margin:6px 0"><button id="prtB" class="chip">Lưu PDF A4</button> <button id="allB" class="chip">Mở tất cả luận giải</button> <span id="pmsgB" class="note"></span></div>
+<p class="note noprint" style="text-align:center">Chạm vào từng con số để đọc giải nghĩa.</p>
+${free}
+<div class="sec tg gold"><h2>Tam giác vàng · Sự nghiệp & đối nhân xử thế</h2><div class="tri"><svg viewBox="0 0 300 250" aria-hidden="true"><polygon points="150,28 34,222 266,222" fill="rgba(234,179,8,.10)" stroke="#d4a017" stroke-width="3" stroke-linejoin="round"/></svg>${node("duongDoi","t1",R.duongDoi)}${node("suMenh","t2",R.suMenh)}${node("truongThanh","t3",R.truongThanh)}${node("linhHon","tc",R.linhHon)}</div><p class="tgd">${TGV}</p><div class="bsg c1">${card("lkDDSM",R.lkDDSM)}</div><div class="tgn">${noteDDSM(F?R.lkDDSM:"")}</div></div>
+<div class="sec tg heart"><h2>Tam giác tâm · Cảm xúc & tình cảm</h2><div class="tri"><svg viewBox="0 0 300 250" aria-hidden="true"><polygon points="150,28 34,222 266,222" fill="rgba(236,72,153,.08)" stroke="#db2777" stroke-width="3" stroke-linejoin="round"/></svg>${node("linhHon","t1",R.linhHon)}${node("nhanCach","t2",R.nhanCach)}${node("thaiDo","t3",R.thaiDo)}</div><p class="tgd">${TGT}</p><div class="bsg c1">${card("lkLHNC",R.lkLHNC)}</div><div class="tgn">${noteLHNC(F?R.lkLHNC:"")}</div></div>
+<div class="sec s2"><h2>Nền tảng & nội lực</h2><div class="bsg c3">${card("ngaySinh",R.ngaySinh)}${card("theHe",R.theHe)}${card("canBang",R.canBang)}${card("tuDuyLyTri",R.tuDuyLyTri,"Tư Duy")}${card("tiemThuc",R.tiemThuc,"Tiềm Thức")}${card("damMe",R.damMe)}${card("thieu",R.thieu)}</div>${F?`<p class="note" style="margin-top:6px">${bh.length?"<b>Bài Học (Nợ Nghiệp):</b> "+bh.join(" · "):"Bộ số không có Bài Học (Nợ Nghiệp)."}</p>`:""}</div>
+<div class="sec s3"><h2>Dự báo cá nhân hiện tại</h2><div class="bsg c3">${card("namCN",R.namCN,"Năm CN")}${card("thangCN",R.thangCN,"Tháng CN")}${card("ngayCN",R.ngayCN,"Ngày CN")}</div></div>
 <div class="sec s4"><h2>Bản đồ chặng & thách thức</h2><div class="tw"><table><tr><th>Chặng (tuổi)</th><th>Chỉ số</th><th>Thách thức</th></tr>${rows}</table></div></div>
-${det?`<div class="sec det"><h2>Luận giải chi tiết</h2>${det}</div>`:""}
+<div class="sec det"><h2>Luận giải chi tiết</h2>${det}</div>
 ${lk.length?`<div class="sec det"><h2>Luận giải liên kết các số</h2>${lk.map(x=>`${x.ten?`<h3>${esc(x.ten)}</h3>`:""}<p>${esc(x.nd).replace(/\n/g,"<br>")}</p>`).join("")}</div>`:""}
 <div class="thanks">${window.LOI_CAM_ON||"Cảm ơn bạn đã tin tưởng, để luận giải tốt nhất hãy liên hệ tôi nhé ❤️"}</div>`;
   $("outB").style.display="block";
   $("prtB").onclick=()=>savePdf($("outB"),"Bo-so-"+slug(NAME),$("pmsgB"));
+  $("allB").onclick=()=>{const ds=$("outB").querySelectorAll("details.cs"),op=![...ds].every(x=>x.open);ds.forEach(x=>x.open=op);$("allB").textContent=op?"Thu gọn luận giải":"Mở tất cả luận giải"};
+  const fb=$("frok");if(fb){const tryF=async()=>{const c=$("frcode").value.trim(),m=t=>{$("frmsg").textContent=t};if(!c)return m("Vui lòng nhập mã.");m("Đang kiểm tra...");const r=await LIC.add(c);if(!r.ok)return m(r.msg);refreshTabs();if(!full())return m("Mã hợp lệ nhưng chưa bao gồm phần Bộ số cá nhân.");BS.render(...ARGS)};fb.onclick=tryF;$("frcode").addEventListener("keydown",e=>{if(e.key=="Enter")tryF()})}
+  if(F&&!PAID&&LIC.key())napNoiDung().then(p=>{if(p&&ARGS)render(...ARGS)});
  }
- function popup(k,l,v){
-  let desc="";const parts=String(v).split(/,\s*/).filter(x=>/^\d/.test(x));
-  if((k==="damMe"||k==="thieu")&&parts.length){
-   const rs=parts.map(x=>[x,traCuu(k,x)]).filter(p=>p[1].rieng);
-   if(rs.length)desc=rs.map(([x,t])=>(parts.length>1?"Số "+x+": ":"")+t.t).join("\n\n");
-   else desc=k==="damMe"?"Số "+v+" là năng lực/tần số vượt trội lặp đi lặp lại nhiều lần trong họ tên, thể hiện niềm khao khát và sở trường bẩm sinh bạn muốn thực hiện.":"Hệ sóng khuyết thiếu: "+v+". Đây là các năng lượng bài học mà họ tên bạn chưa sở hữu, cần rèn luyện chủ động trong cuộc sống để bổ khuyết hoàn hảo.";
-  }else if(k==="damMe"||k==="thieu"){desc=k==="damMe"?"Họ tên không có con số nào lặp lại vượt trội.":"Họ tên của bạn có đủ các con số từ 1 đến 9."}
-  else{const t=traCuu(k,v);
-   if(t.rieng)desc=t.t;
-   else if(k==="lkDDSM")desc="Chỉ số liên kết hành trình Đường Đời và Sứ Mệnh là số "+v+". Bài học cốt lõi giúp bạn gắn kết năng lực và mục tiêu cuộc đời thống nhất.";
-   else if(k==="lkLHNC")desc="Trục kết nối nội tâm (Linh Hồn) và biểu hiện bên ngoài (Nhân Cách) là số "+v+". Sóng cân bằng giúp bạn thống nhất giữa suy nghĩ bên trong và hành động bên ngoài.";
-   else desc=t.t||"Mang làn sóng năng lượng đặc biệt, cần kết hợp phân tích chuyên sâu."}
-  $("ovl").textContent=l;$("ovn").textContent=v;$("ovd").textContent=desc;$("ov").classList.add("on")}
+ function popup(k,v){
+  if(!mo(k)||v===""){$("ovl").textContent=TEN[k]||"";$("ovn").textContent="🔒";$("ovd").innerHTML=`<p>Phần này dành cho người đã kích hoạt Bộ số cá nhân. Hãy nhập mã kích hoạt hoặc liên hệ để được mở khóa.</p>`;$("ov").classList.add("on");return}
+  const vs=String(v).split(/,\s*/).filter(Boolean);let h="",tt="";
+  vs.forEach(x=>{const t=traCuu(k,x);if(vs.length>1)h+=`<h4>Số ${esc(x)}</h4>`;else if(t&&t.tieuDe)tt=t.tieuDe.replace(/^.*? — /,"");
+   h+=t?t.html:`<p class="note">${full()&&!PAID?"Đang tải nội dung…":"Nội dung đang được cập nhật."}</p>`});
+  if(k==="lkDDSM")h=`<div class="tgn">${noteDDSM(v)}</div>`+h;if(k==="lkLHNC")h=`<div class="tgn">${noteLHNC(v)}</div>`+h;
+  $("ovl").textContent=(TEN[k]||"")+(tt?" · "+tt:"");$("ovn").textContent=vs.length>1?vs.join(", "):hienThi(k,v);$("ovd").innerHTML=h;$("ovd").scrollTop=0;$("ov").classList.add("on");
+  if(full()&&!PAID&&LIC.key())napNoiDung().then(p=>{if(p&&$("ov").classList.contains("on"))popup(k,v)})}
  return{render,popup,calc,traCuu,get last(){return R}};
 })();
-$("outB").addEventListener("click",e=>{const el=e.target.closest("[data-k]");if(el)BS.popup(el.dataset.k,el.dataset.l,el.dataset.v)});
+$("outB").addEventListener("click",e=>{const el=e.target.closest("[data-k]");if(el)BS.popup(el.dataset.k,el.dataset.v)});
 const closeOv=()=>$("ov").classList.remove("on");$("ov").onclick=closeOv;$("ovx").onclick=closeOv;
 document.addEventListener("keydown",e=>{if(e.key=="Escape")closeOv()});
 
@@ -499,17 +579,17 @@ function goNam(){
  if(Y<=f.y||Y-f.y>80)return er("Năm cần xem phải sau năm sinh và trong 80 năm.");
  $("v").value=Y;render(build(f.n,f.d,f.m,f.y,Y),Y)}
 function goBo(){
- if(!can("boso"))return refreshTabs();
  const f=readForm();if(!f)return;
  try{BS.render(f.n,f.d,f.m,f.y)}catch(e){console.error(e);er("Lỗi tính toán: "+e.message)}}
 function go(){TAB=="boso"?goBo():goNam()}
 const PART={boso:"Bộ số cá nhân",namcn:"Năm cá nhân"};
 let TAB=(()=>{try{return localStorage.getItem("tab")||"boso"}catch(e){return"boso"}})();
 function can(p){return ROLE=="admin"||LIC.has(p)}
+const vao=t=>t=="boso"||can(t);
 function refreshTabs(){
- if(!can(TAB)){const o=TAB=="boso"?"namcn":"boso";if(can(o)&&!refreshTabs.manual)TAB=o}
- document.querySelectorAll(".tab").forEach(b=>{const t=b.dataset.t;b.classList.toggle("on",t==TAB);b.querySelector(".lk").textContent=can(t)?"":"🔒"});
- const ok=can(TAB);
+ if(!vao(TAB)){const o=TAB=="boso"?"namcn":"boso";if(vao(o)&&!refreshTabs.manual)TAB=o}
+ document.querySelectorAll(".tab").forEach(b=>{const t=b.dataset.t;b.classList.toggle("on",t==TAB);b.querySelector(".lk").textContent=can(t)?"":t=="boso"?" ✦":"🔒"});
+ const ok=vao(TAB);
  $("frm").hidden=!ok;$("lockbox").hidden=ok;$("lkname").textContent=PART[TAB];$("lkmsg").textContent="";
  $("frm").classList.toggle("bo",TAB=="boso");$("yvbox").hidden=TAB!="namcn";
  $("go").textContent=TAB=="boso"?"XEM BỘ SỐ CÁ NHÂN":"XEM LUẬN GIẢI NĂM CÁ NHÂN";
@@ -519,7 +599,7 @@ function refreshTabs(){
 }
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{TAB=b.dataset.t;refreshTabs.manual=true;try{localStorage.setItem("tab",TAB)}catch(e){}er("");refreshTabs();refreshTabs.manual=false;
  // đã có thông tin thì tự hiện kết quả của tab vừa chọn
- if(can(TAB)&&$("nm").value.trim()&&$("d").value&&$("m").value&&$("y").value&&!(TAB=="boso"?$("outB").innerHTML:$("out").innerHTML))go()});
+ if(vao(TAB)&&$("nm").value.trim()&&$("d").value&&$("m").value&&$("y").value&&!(TAB=="boso"?$("outB").innerHTML:$("out").innerHTML))go()});
 const laDienThoai=()=>/Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&/Macintosh/.test(navigator.userAgent))||(matchMedia("(pointer:coarse)").matches&&!matchMedia("(pointer:fine)").matches);
 function xemTruocPdf(blob,fn,say){
  const url=URL.createObjectURL(blob),pv=document.createElement("div");pv.className="pv";
@@ -592,31 +672,33 @@ const LIC=(()=>{
   return norm(window.DEFAULT_PERMS||ALL)}
  async function check(code){
   try{const r=await fetch(U+"?code="+encodeURIComponent(code)+"&dev="+encodeURIComponent(dev),{cache:"no-store"}),j=await r.json();
-   if(j.ok)return{ok:true,p:permsFrom(code,j)};return{ok:false,msg:j.msg||"Mã không hợp lệ."}}
+   if(j.ok)return{ok:true,p:permsFrom(code,j),k:j.k||""};return{ok:false,msg:j.msg||"Mã không hợp lệ."}}
   catch(e){return{ok:false,net:true,msg:"Không kết nối được máy chủ. Vui lòng kiểm tra mạng rồi thử lại."}}}
- async function add(code){const r=await check(code);if(r.ok){codes[code]={p:r.p,ts:Date.now()};save();recompute()}return r}
+ async function add(code){const r=await check(code);if(r.ok){codes[code]={p:r.p,k:r.k,ts:Date.now()};save();recompute()}return r}
  async function revalidate(){
   for(const c of Object.keys(codes)){const r=await check(c);
-   if(r.ok)codes[c]={p:r.p,ts:Date.now()};
+   if(r.ok)codes[c]={p:r.p,k:r.k||codes[c].k||"",ts:Date.now()};
    else if(r.net){if(Date.now()-(codes[c].ts||0)<7*864e5){if(!codes[c].p)codes[c].p=permsFrom(c,{})}else delete codes[c]}
    else delete codes[c]}
   save();recompute()}
  if(!on)ALL.forEach(x=>perms.add(x));else recompute();
- return{on,add,revalidate,has:p=>perms.has(p),count:()=>Object.keys(codes).length}
+ const key=()=>{for(const c of Object.values(codes))if(c.k&&(c.p||[]).includes("boso"))return c.k;for(const c of Object.values(codes))if(c.k)return c.k;return""};
+ return{on,add,revalidate,key,has:p=>perms.has(p),count:()=>Object.keys(codes).length}
 })();
 (async function(){
  const g=$("gate"),msg=t=>{$("gmsg").textContent=t||""};
  const unlock=()=>{document.body.classList.remove("locked");g.hidden=true;refreshTabs()};
  const show=t=>{document.body.classList.add("locked");g.hidden=false;msg(t)};
  const tryGate=async()=>{const c=$("gcode").value.trim();if(!c)return msg("Vui lòng nhập mã.");msg("Đang kiểm tra...");const r=await LIC.add(c);if(r.ok){$("gcode").value="";refreshTabs.manual=false;unlock()}else msg(r.msg)};
- $("gok").onclick=tryGate;$("gcode").addEventListener("keydown",e=>{if(e.key=="Enter")tryGate()});
+ $("gok").onclick=tryGate;
+ $("gfree").onclick=()=>{TAB="boso";try{localStorage.setItem("tab","boso");localStorage.setItem("guest","1")}catch(e){}refreshTabs.manual=true;unlock();refreshTabs.manual=false};$("gcode").addEventListener("keydown",e=>{if(e.key=="Enter")tryGate()});
  const tryLock=async()=>{const c=$("lkcode").value.trim(),m=t=>{$("lkmsg").textContent=t};if(!c)return m("Vui lòng nhập mã.");m("Đang kiểm tra...");const want=TAB;const r=await LIC.add(c);
   if(!r.ok)return m(r.msg);$("lkcode").value="";refreshTabs.manual=true;refreshTabs();refreshTabs.manual=false;if(!LIC.has(want))m("Mã hợp lệ nhưng không bao gồm phần "+PART[want]+".")};
  $("lkok").onclick=tryLock;$("lkcode").addEventListener("keydown",e=>{if(e.key=="Enter")tryLock()});
  refreshTabs();
  if(!LIC.on)return;
- if(LIC.count()){show("Đang kiểm tra...");await LIC.revalidate();if(LIC.count())unlock();else show("Mã đã hết hiệu lực, vui lòng nhập mã mới.")}
- else show("");
+ if(LIC.count()){show("Đang kiểm tra...");await LIC.revalidate();if(LIC.count())unlock();else show("Mã đã hết hiệu lực, vui lòng nhập mã mới. Bạn vẫn có thể xem miễn phí 3 chỉ số cốt lõi.")}
+ else{let gst=null;try{gst=localStorage.getItem("guest")}catch(e){}if(gst){TAB="boso";unlock()}else show("")}
 })();
 $("v").value=new Date().getFullYear();
 $("go").onclick=go;

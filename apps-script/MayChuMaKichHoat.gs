@@ -9,6 +9,11 @@
            all   = cả hai phần
    Trạng thái: để trống = đang dùng; gõ "Khóa" để vô hiệu mã.
    Hạn dùng: để trống = vĩnh viễn; hoặc nhập ngày hết hạn.
+
+   KHÓA NỘI DUNG BỘ SỐ: nội dung giải nghĩa (trừ 3 chỉ số miễn phí) được
+   mã hóa trong file noi-dung.enc.json. Khóa giải mã cất trong
+   Cài đặt dự án > Thuộc tính tập lệnh, tên BOSO_KEY. Máy chủ chỉ gửi khóa
+   cho mã có quyền boso hoặc all. KHÔNG dán khóa vào mã nguồn trên GitHub.
    ===================================================================== */
 
 const SO_MAY_MAC_DINH = 2;       // mỗi mã dùng được trên bao nhiêu máy
@@ -79,7 +84,11 @@ function doGet(e) {
         sh.getRange(row, 4).setValue(may.join(", "));
         if (!r[7]) sh.getRange(row, 8).setValue(new Date());
       }
-      return tra_({ ok: true, perms: String(r[1] || "all").trim() || "all" });
+      const perms = String(r[1] || "all").trim() || "all";
+      const out = { ok: true, perms: perms };
+      if (/(^|[,;\s|])(all|boso|vip|full|\*)([,;\s|]|$)/i.test(perms))
+        out.k = PropertiesService.getScriptProperties().getProperty("BOSO_KEY") || "";
+      return tra_(out);
     }
     return tra_({ ok: false, msg: "Mã không hợp lệ." });
   } finally {
