@@ -597,12 +597,12 @@ const BS=(()=>{
   add("Nội lực","canBang",R.canBang);add("Nội lực","tuDuyLyTri",R.tuDuyLyTri);add("Nội lực","tiemThuc",R.tiemThuc);
   R.damMe.forEach(x=>add("Nội lực","damMe",x));R.thieu.forEach(x=>add("Nội lực","thieu",x));
   [...new Set(Object.values(R.kd))].forEach(x=>add("Nội lực","baiHoc",x,"Bài Học "+x+"/"+reduceNumber(x,false)));
-  R.chang.forEach((x,i)=>add("Thời gian","chang",x,"Chặng "+(i+1)+" ("+age(i)+")"));R.thachThuc.forEach((x,i)=>add("Thời gian","thachThuc",x,"Thách Thức "+(i+1)));
+  R.chang.forEach((x,i)=>{add("Thời gian","chang",x,"Chặng "+(i+1)+" ("+age(i)+")");add("Thời gian","thachThuc",R.thachThuc[i],"Thách Thức "+(i+1)+" ("+age(i)+")")});
   add("Thời gian","namCN",R.namCN);add("Thời gian","thangCN",R.thangCN);add("Thời gian","ngayCN",R.ngayCN);
   let g0="",det="";
   L.forEach(({g,k,v,lb})=>{if(g!==g0){det+=`<h3 class="dg">${g}</h3>`;g0=g}
    const ok=mo(k),t=ok?traCuu(k,v):null,gt=gioiThieu(k),sv=hienThi(k,v);
-   det+=`<details class="cs"><summary><span>${esc(lb||TEN[k])}</span><b class="${R.kd[k]&&ok?"kd":""}">${ok?esc(sv):"🔒"}</b>${t&&t.tieuDe?`<i>${esc(t.tieuDe.replace(/^.*? — /,""))}</i>`:""}</summary><div class="cb">`+
+   det+=`<details class="cs" data-ck="${k}"><summary><span>${esc(lb||TEN[k])}</span><b class="${R.kd[k]&&ok?"kd":""}">${ok?esc(sv):"🔒"}</b>${t&&t.tieuDe?`<i>${esc(t.tieuDe.replace(/^.*? — /,""))}</i>`:""}</summary><div class="cb">`+
     (ok?(gt.gioiThieu?`<details class="gt"><summary>Chỉ số ${esc(gt.ten)} là gì?</summary>${gt.gioiThieu}</details>`:"")+
      (k==="lkDDSM"?`<div class="tgn">${noteDDSM(v)}</div>`:k==="lkLHNC"?`<div class="tgn">${noteLHNC(v)}</div>`:"")+
      (k==="truongThanh"&&R.kd.truongThanh?`<div class="tgn"><b>Trưởng Thành của bạn mang Bài Học ${R.kd.truongThanh}/${reduceNumber(R.kd.truongThanh,false)}.</b> Khi tổng Đường Đời và Sứ Mệnh đi qua ${R.kd.truongThanh} trước khi rút gọn, giai đoạn trưởng thành mang thêm một bài học hoàn tất vòng lặp cũ. Hãy đọc thêm phần Bài Học (Nợ Nghiệp) ${R.kd.truongThanh}/${reduceNumber(R.kd.truongThanh,false)} trong mục Nội lực.</div>`:"")+
@@ -719,20 +719,56 @@ async function savePdf(src,base,msg){
  const box=document.createElement("div");box.className="pdfroot";box.style.cssText="width:700px;box-sizing:border-box;margin:0;padding:0";const hold=document.createElement("div");hold.style.cssText="position:fixed;left:-10000px;top:0";
  box.innerHTML=src.innerHTML;box.querySelectorAll(".noprint").forEach(e=>e.remove());
  // <details> in PDF: mục đang mở thành khối thường, mục đóng bị bỏ
- [...box.querySelectorAll("details")].reverse().forEach(d=>{if(!d.hasAttribute("open")){d.remove();return}const w=document.createElement("div");w.className="pd "+d.className;const sm=d.querySelector(":scope>summary");if(sm){const t=document.createElement("div");t.className="pdh";t.innerHTML=sm.innerHTML;w.appendChild(t);sm.remove()}while(d.firstChild)w.appendChild(d.firstChild);d.replaceWith(w)});
+ [...box.querySelectorAll("details")].reverse().forEach(d=>{if(!d.hasAttribute("open")){d.remove();return}const w=document.createElement("div");w.className="pd "+d.className;if(d.dataset.ck)w.dataset.ck=d.dataset.ck;const sm=d.querySelector(":scope>summary");if(sm){const t=document.createElement("div");t.className="pdh";t.innerHTML=sm.innerHTML;w.appendChild(t);sm.remove()}while(d.firstChild)w.appendChild(d.firstChild);d.replaceWith(w)});
  box.querySelectorAll("h3.dg").forEach(hd=>{let n=hd.nextElementSibling;if(!n||!n.classList.contains("pd"))hd.remove();else n.insertBefore(hd,n.firstChild)});box.querySelectorAll(".detchinh").forEach(x=>{if(!x.querySelector(".pd"))x.remove()});
- // chia thành nhiều phần để không vượt giới hạn kích thước ảnh của trình duyệt; mỗi chỉ số bắt đầu trang mới
- const parts=[];let cur=null;const nw=()=>{cur=document.createElement("div");cur.className="pdfroot";cur.style.cssText="width:700px;box-sizing:border-box;margin:0;padding:0";parts.push(cur)};nw();
+document.body.appendChild(hold);
+ // các khối nội dung: phần đầu + bài luận, từng tam giác, bảng bộ số, từng chỉ số (Chặng đi cùng Thách Thức)
+ const units=[];let head=null;
  [...box.children].forEach(ch=>{
-  if(ch.matches(".tg.gold,.sec.bo")&&cur.childElementCount)nw();
-  if(ch.matches(".detchinh")){const head=ch.querySelector(":scope>h2");[...ch.querySelectorAll(":scope>.pd")].forEach((pd,i)=>{if(cur.childElementCount)nw();const sec=document.createElement("div");sec.className="sec det";if(i==0&&head)sec.appendChild(head);sec.appendChild(pd);cur.appendChild(sec)});return}
-  cur.appendChild(ch)});
- parts.forEach(x=>hold.appendChild(x));document.body.appendChild(hold);
+  if(ch.matches(".pdfhead,h1,.sub")){if(!head){head=document.createElement("div");units.push(head)}head.appendChild(ch);return}
+  if(ch.matches(".detchinh")){const h2=ch.querySelector(":scope>h2");let prev=null;[...ch.querySelectorAll(":scope>.pd")].forEach((pd,i)=>{
+    if(prev&&pd.dataset.ck==="thachThuc"&&prev.querySelector(':scope>.pd[data-ck="chang"]')){prev.appendChild(pd);prev.classList.add("cap");return}
+    const u=document.createElement("div");u.className="sec det dv";if(i==0&&h2)u.appendChild(h2);u.appendChild(pd);units.push(u);prev=u});return}
+  units.push(ch)});
+ if(!units.length)units.push(box);
+ // ---- Dàn trang PDF: tự xếp nội dung vào từng trang A4, không cắt ngang dòng chữ ----
+ const W=700,HP=989,PT=34,PB=44,PX=38,HC=HP-PT-PB;
+ const pages=[];let root=null,has=false;const st=[];
+ const kho=document.createDocumentFragment();const mk=()=>{if(pages.length)kho.appendChild(pages[pages.length-1]);const pg=document.createElement("div");pg.className="pdfroot pg";pg.style.cssText=`width:${W}px;height:${HP}px;box-sizing:border-box;padding:${PT}px ${PX}px ${PB}px;position:relative;overflow:hidden;margin:0`;
+  const box2=document.createElement("div");box2.style.cssText=`height:${HC}px;overflow:hidden`;root=document.createElement("div");root.className="pgc";root.style.cssText="display:flow-root";box2.appendChild(root);pg.appendChild(box2);hold.appendChild(pg);pages.push(pg);has=false};
+ const fits=()=>root.offsetHeight<=HC+1;
+ const cur=()=>st.length?st[st.length-1].s:root;
+ const isHead=e=>e&&e.nodeType==1&&(/^H[1-6]$/.test(e.tagName)||e.classList.contains("pdh"));
+ const SPLIT=e=>e.nodeType==1&&["DIV","UL","OL","SECTION"].includes(e.tagName)&&!e.matches(".pdh,.tri,.bc,.bsg,.nhom,.tw,.pdfhead,.k,.grid");
+ const brk=()=>{const c=cur(),carry=[];while(c.lastElementChild&&isHead(c.lastElementChild)){const x=c.lastElementChild;x.remove();carry.unshift(x)}
+  for(let i=st.length-1;i>=0;i--){const s=st[i].s;if(!s.childNodes.length||![...s.childNodes].some(n=>n.nodeType==1||n.textContent.trim()))s.remove()}
+  mk();let p=root;st.forEach(e=>{const s=e.o.cloneNode(false);s.classList.add("tiep");p.appendChild(s);e.s=s;p=s});carry.forEach(x=>cur().appendChild(x));if(carry.length)has=true};
+ const place=(n,again)=>{
+  if(n.nodeType==3&&!n.textContent.trim())return;
+  const c=cur();c.appendChild(n);if(fits()){if(n.nodeType==3||!SPLIT(n))has=true;else if(n.textContent.trim())has=true;return}
+  c.removeChild(n);
+  if(SPLIT(n)&&n.childNodes.length){const sh=n.cloneNode(false);c.appendChild(sh);st.push({o:n,s:sh});if(!fits())brk();[...n.childNodes].forEach(x=>place(x));st.pop();return}
+  if(!has||again){c.appendChild(n);has=true;return}
+  brk();place(n,true)};
+ const meo=document.createElement("div");meo.className="pdfroot";meo.style.cssText=`width:${W-2*PX}px;position:absolute;left:0;top:0;visibility:hidden`;hold.appendChild(meo);
+ const cao=u=>{meo.appendChild(u);const h=u.offsetHeight;meo.removeChild(u);return h};
+ mk();
+
+ for(const u of units){await new Promise(r=>setTimeout(r,0));
+  const h=cao(u),con=HC-root.offsetHeight;
+  // khối ngắn được xếp chung trang nếu còn đủ chỗ; khối không vừa chỗ còn lại thì sang trang mới
+  // khối ngắn (hoặc cặp Chặng – Thách Thức) không vừa chỗ còn lại thì sang trang mới; khối dài được nối tiếp nếu còn từ 30% trang
+  if(has&&(u.matches(".tg.gold,.sec.bo")||(h>con&&(h<=HC*0.5||u.matches(".cap")||con<HC*0.3))))brk();
+  place(u)}
+ meo.remove();hold.appendChild(kho);
+ pages.forEach((pg,i)=>{const f=document.createElement("div");f.style.cssText="position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:10.5px;color:#8b7fb0;letter-spacing:.3px";f.textContent="Số Học Tâm Thức · Hatha Insight · "+(i+1);pg.appendChild(f)});
+
  const fn=base+".pdf";
  try{
-  const opt=x=>({margin:[10,10,12,10],filename:fn,image:{type:"jpeg",quality:.92},html2canvas:{scale:x.offsetHeight>11000?1.5:2,backgroundColor:"#ffffff",width:700,windowWidth:700,x:0,y:0,scrollX:0,scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"],avoid:["li","tr","h2","h3","h4","h5",".k",".bc",".quote",".tri",".pdh",".nhom"]}});
-  let w=html2pdf().set(opt(parts[0])).from(parts[0]).toPdf();
-  parts.slice(1).forEach(p=>{w=w.get("pdf").then(pdf=>{pdf.addPage()}).set(opt(p)).from(p).toContainer().toCanvas().toPdf()});
+  const opt={margin:0,filename:fn,image:{type:"jpeg",quality:.92},html2canvas:{scale:2,logging:false,backgroundColor:"#ffffff",width:700,height:989,windowWidth:700,x:0,y:0,scrollX:0,scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:[]}};
+  say("Đang tạo PDF... (0/"+pages.length+" trang)");
+  let w=html2pdf().set(opt).from(pages[0]).toPdf();
+  pages.slice(1).forEach((p,i)=>{w=w.get("pdf").then(pdf=>{pdf.addPage();say("Đang tạo PDF... ("+(i+1)+"/"+pages.length+" trang)")}).from(p).toContainer().toCanvas().toPdf()});
   const blob=await w.outputPdf("blob");
   if(!laDienThoai())return xemTruocPdf(blob,fn,say);
   const file=new File([blob],fn,{type:"application/pdf"});
