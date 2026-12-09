@@ -605,6 +605,7 @@ const BS=(()=>{
    det+=`<details class="cs"><summary><span>${esc(lb||TEN[k])}</span><b class="${R.kd[k]&&ok?"kd":""}">${ok?esc(sv):"🔒"}</b>${t&&t.tieuDe?`<i>${esc(t.tieuDe.replace(/^.*? — /,""))}</i>`:""}</summary><div class="cb">`+
     (ok?(gt.gioiThieu?`<details class="gt"><summary>Chỉ số ${esc(gt.ten)} là gì?</summary>${gt.gioiThieu}</details>`:"")+
      (k==="lkDDSM"?`<div class="tgn">${noteDDSM(v)}</div>`:k==="lkLHNC"?`<div class="tgn">${noteLHNC(v)}</div>`:"")+
+     (k==="truongThanh"&&R.kd.truongThanh?`<div class="tgn"><b>Trưởng Thành của bạn mang Bài Học ${R.kd.truongThanh}/${reduceNumber(R.kd.truongThanh,false)}.</b> Khi tổng Đường Đời và Sứ Mệnh đi qua ${R.kd.truongThanh} trước khi rút gọn, giai đoạn trưởng thành mang thêm một bài học hoàn tất vòng lặp cũ. Hãy đọc thêm phần Bài Học (Nợ Nghiệp) ${R.kd.truongThanh}/${reduceNumber(R.kd.truongThanh,false)} trong mục Nội lực.</div>`:"")+
      (t?thanBai(t):`<p class="note">${F?"Đang tải nội dung…":"Nội dung đang được cập nhật."}</p>`)
     :`<p class="note">Phần này dành cho người đã kích hoạt Bộ số cá nhân. Vui lòng liên hệ để được mở khóa.</p>`)+`</div></details>`});
   const lk=lienKet(R);
@@ -625,7 +626,7 @@ ${free}
 <div class="tw" style="margin-top:8px"><table><tr><th>Chặng (tuổi)</th><th>Chặng</th><th>Thách Thức</th></tr>${rows}</table></div></div>
 ${F&&bh.length?`<p class="note" style="margin-top:6px"><b>Bài Học (Nợ Nghiệp):</b> ${bh.join(" · ")}</p>`:""}
 </div>
-<div class="sec det"><h2>Luận giải chi tiết</h2>${det}</div>
+<div class="sec det detchinh"><h2>Luận giải chi tiết</h2>${det}</div>
 ${lk.length?`<div class="sec det"><h2>Luận giải liên kết các số</h2>${lk.map(x=>`${x.ten?`<h3>${esc(x.ten)}</h3>`:""}<p>${esc(x.nd).replace(/\n/g,"<br>")}</p>`).join("")}</div>`:""}
 <div class="thanks">${window.LOI_CAM_ON||"Cảm ơn bạn đã tin tưởng, để luận giải tốt nhất hãy liên hệ tôi nhé ❤️"}</div>`;
   $("outB").style.display="block";
@@ -640,7 +641,7 @@ ${lk.length?`<div class="sec det"><h2>Luận giải liên kết các số</h2>${
   if(!vs.length){$("ovl").textContent=TEN[k]||"";$("ovn").textContent="–";$("ovd").innerHTML=`<p>${k==="damMe"?"Họ tên của bạn không có con số nào lặp lại vượt trội: năng lượng được phân bổ khá đều.":k==="thieu"?"Họ tên của bạn có đủ chín con số từ 1 đến 9.":k==="baiHoc"?"Bộ số của bạn không có Bài Học (Nợ Nghiệp).":""}</p>`;$("ov").classList.add("on");return}
   vs.forEach(x=>{const t=traCuu(k,x);if(vs.length>1)h+=`<h4>Số ${esc(x)}</h4>`;else if(t&&t.tieuDe)tt=t.tieuDe.replace(/^.*? — /,"");
    h+=t?thanBai(t):`<p class="note">${full()&&!PAID?"Đang tải nội dung…":"Nội dung đang được cập nhật."}</p>`});
-  if(k==="lkDDSM")h=`<div class="tgn">${noteDDSM(v)}</div>`+h;if(k==="lkLHNC")h=`<div class="tgn">${noteLHNC(v)}</div>`+h;
+  if(k==="lkDDSM")h=`<div class="tgn">${noteDDSM(v)}</div>`+h;if(k==="lkLHNC")h=`<div class="tgn">${noteLHNC(v)}</div>`+h;if(k==="truongThanh"&&R&&R.kd.truongThanh)h=`<div class="tgn"><b>Trưởng Thành của bạn mang Bài Học ${R.kd.truongThanh}/${reduceNumber(R.kd.truongThanh,false)}:</b> giai đoạn trưởng thành mang thêm một vòng lặp cũ cần hoàn tất.</div>`+h;
   $("ovl").textContent=(TEN[k]||"")+(tt?" · "+tt:"");$("ovn").textContent=vs.length>1?vs.join(", "):hienThi(k,v);$("ovd").innerHTML=h;$("ovd").scrollTop=0;$("ov").classList.add("on");
   if(full()&&!PAID&&LIC.key())napNoiDung().then(p=>{if(p&&$("ov").classList.contains("on"))popup(k,v)})}
  return{render,popup,calc,traCuu,get last(){return R}};
@@ -719,10 +720,20 @@ async function savePdf(src,base,msg){
  box.innerHTML=src.innerHTML;box.querySelectorAll(".noprint").forEach(e=>e.remove());
  // <details> in PDF: mục đang mở thành khối thường, mục đóng bị bỏ
  [...box.querySelectorAll("details")].reverse().forEach(d=>{if(!d.hasAttribute("open")){d.remove();return}const w=document.createElement("div");w.className="pd "+d.className;const sm=d.querySelector(":scope>summary");if(sm){const t=document.createElement("div");t.className="pdh";t.innerHTML=sm.innerHTML;w.appendChild(t);sm.remove()}while(d.firstChild)w.appendChild(d.firstChild);d.replaceWith(w)});
- box.querySelectorAll("h3.dg").forEach(hd=>{let n=hd.nextElementSibling;if(!n||!n.classList.contains("pd"))hd.remove()});box.querySelectorAll(".sec.det").forEach(x=>{if(!x.querySelector(".pd"))x.remove()});hold.appendChild(box);document.body.appendChild(hold);
+ box.querySelectorAll("h3.dg").forEach(hd=>{let n=hd.nextElementSibling;if(!n||!n.classList.contains("pd"))hd.remove();else n.insertBefore(hd,n.firstChild)});box.querySelectorAll(".detchinh").forEach(x=>{if(!x.querySelector(".pd"))x.remove()});
+ // chia thành nhiều phần để không vượt giới hạn kích thước ảnh của trình duyệt; mỗi chỉ số bắt đầu trang mới
+ const parts=[];let cur=null;const nw=()=>{cur=document.createElement("div");cur.className="pdfroot";cur.style.cssText="width:700px;box-sizing:border-box;margin:0;padding:0";parts.push(cur)};nw();
+ [...box.children].forEach(ch=>{
+  if(ch.matches(".tg.gold,.sec.bo")&&cur.childElementCount)nw();
+  if(ch.matches(".detchinh")){const head=ch.querySelector(":scope>h2");[...ch.querySelectorAll(":scope>.pd")].forEach((pd,i)=>{if(cur.childElementCount)nw();const sec=document.createElement("div");sec.className="sec det";if(i==0&&head)sec.appendChild(head);sec.appendChild(pd);cur.appendChild(sec)});return}
+  cur.appendChild(ch)});
+ parts.forEach(x=>hold.appendChild(x));document.body.appendChild(hold);
  const fn=base+".pdf";
  try{
-  const blob=await html2pdf().set({margin:[10,10,12,10],filename:fn,image:{type:"jpeg",quality:.95},html2canvas:{scale:2,backgroundColor:"#ffffff",width:700,windowWidth:700,x:0,y:0,scrollX:0,scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"],avoid:["p","li","tr","h2","h3","h4","h5",".k",".bc",".quote",".tri",".tgn",".pdh",".tim",".tg",".nhom",".tw"]}}).from(box).outputPdf("blob");
+  const opt=x=>({margin:[10,10,12,10],filename:fn,image:{type:"jpeg",quality:.92},html2canvas:{scale:x.offsetHeight>11000?1.5:2,backgroundColor:"#ffffff",width:700,windowWidth:700,x:0,y:0,scrollX:0,scrollY:0},jsPDF:{unit:"mm",format:"a4",orientation:"portrait"},pagebreak:{mode:["css","legacy"],avoid:["li","tr","h2","h3","h4","h5",".k",".bc",".quote",".tri",".pdh",".nhom"]}});
+  let w=html2pdf().set(opt(parts[0])).from(parts[0]).toPdf();
+  parts.slice(1).forEach(p=>{w=w.get("pdf").then(pdf=>{pdf.addPage()}).set(opt(p)).from(p).toContainer().toCanvas().toPdf()});
+  const blob=await w.outputPdf("blob");
   if(!laDienThoai())return xemTruocPdf(blob,fn,say);
   const file=new File([blob],fn,{type:"application/pdf"});
   if(navigator.canShare&&navigator.canShare({files:[file]})){try{await navigator.share({files:[file],title:fn});say("Đã tạo PDF.");return}catch(e){if(e&&e.name=="AbortError"){say("");return}}}
