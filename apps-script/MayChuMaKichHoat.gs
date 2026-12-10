@@ -9,6 +9,14 @@
            all   = cả hai phần
    Trạng thái: để trống = đang dùng; gõ "Khóa" để vô hiệu mã.
    Hạn dùng: để trống = vĩnh viễn; hoặc nhập ngày hết hạn.
+   Cột I "Người phụ trách": mã của Mod phụ trách khách này (Mod tự gán trong app).
+
+   PHÂN QUYỀN (trang tính "Phân quyền", tự tạo lần đầu):
+     A Mã kích hoạt | B Vai trò (admin / mod) | C Tên hiển thị | D SĐT hiển thị | E Ghi chú
+   - Admin: bạn tự thêm dòng vào trang tính này (mã của chính bạn, vai trò admin).
+     Admin được thêm / xóa Mod trong app và tạo link xem sách online cho khách.
+   - Mod: được đổi tên và số điện thoại hiển thị trên sách, gán khách của mình.
+     Sách của khách do Mod phụ trách sẽ hiện số điện thoại của Mod đó.
 
    KHÓA NỘI DUNG BỘ SỐ: nội dung giải nghĩa (trừ 3 chỉ số miễn phí) được
    mã hóa trong file noi-dung.enc.json. Khóa giải mã cất trong
@@ -69,6 +77,7 @@ function taoMa_(soLuong, quyen, tienTo) {
 
 /* ---------- 3. APP GỌI VÀO ĐÂY: ?code=...&dev=... ---------- */
 function doGet(e) {
+  if (e.parameter.xem) return tra_(xemSach_(String(e.parameter.xem)));
   const code = String((e.parameter.code || "")).trim().toUpperCase();
   const dev  = String((e.parameter.dev  || "")).trim();
   if (!code || !dev) return tra_({ ok: false, msg: "Thiếu mã kích hoạt." });
@@ -139,6 +148,8 @@ function doPost(e) {
         .appendRow([new Date(), code, sach_(d.phan), sach_(d.ten), sach_(d.ns), dev.slice(0, 12)]);
       return tra_({ ok: true });
     }
+    const kq = xuLyVaiTro_(d, code);
+    if (kq) return tra_(kq);
     return tra_({ ok: false, msg: "Yêu cầu không hợp lệ." });
   } finally {
     lock.releaseLock();
@@ -168,4 +179,123 @@ function sach_(v) {  // chặn chèn công thức và giới hạn độ dài
   let s = String(v == null ? "" : v).slice(0, 500);
   if (/^[=+\-@]/.test(s)) s = "'" + s;
   return s;
+}
+
+/* ---------- 5. PHÂN QUYỀN ADMIN / MOD ---------- */
+const COT_PQ = ["Mã kích hoạt", "Vai trò", "Tên hiển thị", "SĐT hiển thị", "Ghi chú"];
+function vaiTro_(code) {
+  const sh = trang_("Phân quyền", COT_PQ), n = sh.getLastRow();
+  if (n < 2) return null;
+  const data = sh.getRange(2, 1, n - 1, 4).getValues();
+  for (let i = 0; i < data.length; i++) {
+    if (String(data[i][0]).trim().toUpperCase() !== code) continue;
+    const vt = String(data[i][1]).trim().toLowerCase();
+    if (vt !== "admin" && vt !== "mod") return null;
+    return { vt: vt, ten: String(data[i][2] || ""), sdt: String(data[i][3] || ""), row: i + 2 };
+  }
+  return null;
+}
+function dongMa_(code) {  // dòng của mã trong bảng "Mã kích hoạt"
+  const sh = bang_(), n = sh.getLastRow();
+  if (n < 2) return 0;
+  const col = sh.getRange(2, 1, n - 1, 1).getValues();
+  for (let i = 0; i < col.length; i++) if (String(col[i][0]).trim().toUpperCase() === code) return i + 2;
+  return 0;
+}
+function cotPhuTrach_() {
+  const sh = bang_();
+  if (!sh.getRange(1, 9).getValue()) sh.getRange(1, 9).setValue("Người phụ trách").setFontWeight("bold").setBackground("#1a237e").setFontColor("#ffffff");
+  return sh;
+}
+function xuLyVaiTro_(d, code) {
+  const v = vaiTro_(code), loai = d.loai;
+  if (loai === "thongTin") {
+    const out = { ok: true, vaiTro: v ? v.vt : "", ten: v ? v.ten : "", sdt: v ? v.sdt : "" };
+    if (!v) {
+      const r = dongMa_(code);
+      const pt = r ? String(bang_().getRange(r, 9).getValue() || "").trim().toUpperCase() : "";
+      const m = pt ? vaiTro_(pt) : null;
+      if (m && m.sdt) out.lienHe = { ten: m.ten, sdt: m.sdt };
+    }
+    return out;
+  }
+  if (["doiSdt", "ganKhach", "boGan", "dsKhach", "dsMod", "luuMod", "xoaMod", "chiaSe"].indexOf(loai) < 0) return null;
+  if (!v) return { ok: false, msg: "Bạn chưa có quyền Admin hoặc Mod." };
+  const pq = trang_("Phân quyền", COT_PQ);
+  if (loai === "doiSdt") {
+    pq.getRange(v.row, 3, 1, 2).setValues([[sach_(d.ten), sach_(d.sdt)]]);
+    return { ok: true };
+  }
+  if (loai === "ganKhach" || loai === "boGan") {
+    const ma = String(d.ma || "").trim().toUpperCase(), r = dongMa_(ma);
+    if (!r) return { ok: false, msg: "Không tìm thấy mã " + ma + "." };
+    const sh = cotPhuTrach_(), cu = String(sh.getRange(r, 9).getValue() || "").trim().toUpperCase();
+    if (cu && cu !== code && v.vt !== "admin") return { ok: false, msg: "Mã này đã có người khác phụ trách." };
+    sh.getRange(r, 9).setValue(loai === "ganKhach" ? code : "");
+    return { ok: true };
+  }
+  if (loai === "dsKhach") {
+    const sh = cotPhuTrach_(), n = sh.getLastRow(), ds = [];
+    if (n >= 2) sh.getRange(2, 1, n - 1, 9).getValues().forEach(r => {
+      if (String(r[8]).trim().toUpperCase() === code) ds.push({ ma: String(r[0]), ghiChu: String(r[6] || ""), trangThai: String(r[5] || "") });
+    });
+    return { ok: true, ds: ds.slice(0, 300) };
+  }
+  if (v.vt !== "admin") return { ok: false, msg: "Chỉ Admin mới làm được việc này." };
+  if (loai === "dsMod") {
+    const n = pq.getLastRow(), ds = [];
+    if (n >= 2) pq.getRange(2, 1, n - 1, 4).getValues().forEach(r => {
+      if (r[0]) ds.push({ ma: String(r[0]), vaiTro: String(r[1]).trim().toLowerCase(), ten: String(r[2] || ""), sdt: String(r[3] || "") });
+    });
+    return { ok: true, ds: ds };
+  }
+  if (loai === "luuMod") {
+    const ma = String(d.ma || "").trim().toUpperCase();
+    if (!dongMa_(ma)) return { ok: false, msg: "Mã " + ma + " chưa có trong bảng mã kích hoạt." };
+    const m = vaiTro_(ma);
+    if (m && m.vt === "admin") return { ok: false, msg: "Mã này đang là Admin." };
+    if (m) pq.getRange(m.row, 3, 1, 2).setValues([[sach_(d.ten), sach_(d.sdt)]]);
+    else pq.appendRow([ma, "mod", sach_(d.ten), sach_(d.sdt), "Thêm bởi " + code + " " + Utilities.formatDate(new Date(), "Asia/Ho_Chi_Minh", "dd/MM/yyyy")]);
+    return { ok: true };
+  }
+  if (loai === "xoaMod") {
+    const m = vaiTro_(String(d.ma || "").trim().toUpperCase());
+    if (!m || m.vt !== "mod") return { ok: false, msg: "Không tìm thấy Mod này." };
+    pq.deleteRow(m.row);
+    return { ok: true };
+  }
+  if (loai === "chiaSe") return chiaSe_(d, code);
+  return null;
+}
+
+/* ---------- 6. LINK XEM SÁCH ONLINE (chỉ Admin tạo) ----------
+   Trang tính "Sách chia sẻ": gõ "Khóa" ở cột Trạng thái để tắt một link. */
+const COT_CS = ["Thời gian", "Mã link", "Người tạo", "Tên khách", "Ngày sinh", "Kiểu xem", "Màu sách", "Trạng thái"];
+function chiaSe_(d, code) {
+  const data = String(d.data || "");
+  if (!data || data.length > 4000000 || !/^[A-Za-z0-9+/=]+$/.test(data)) return { ok: false, msg: "Dữ liệu sách không hợp lệ." };
+  const id = Utilities.getUuid().replace(/-/g, "").slice(0, 14);
+  const che = d.che === "cuon" ? "cuon" : "lat";
+  trang_("Sách chia sẻ", COT_CS).appendRow([new Date(), id, code, sach_(d.ten), sach_(d.ns), che === "lat" ? "Lật trang" : "Cuộn", d.mau === "co" ? "Cổ điển" : "Hatha tím", ""]);
+  const parts = [id, d.z ? "z" : ""];
+  for (let i = 0; i < data.length; i += 45000) parts.push("~" + data.slice(i, i + 45000));
+  const kho = trang_("Dữ liệu sách chia sẻ", ["Mã link", "Nén", "Dữ liệu"]);
+  const r = kho.getLastRow() + 1;
+  kho.getRange(r, 1, 1, parts.length).setNumberFormat("@").setValues([parts]);
+  return { ok: true, id: id };
+}
+function xemSach_(id) {
+  id = id.replace(/[^a-f0-9]/gi, "");
+  if (!id) return { ok: false, msg: "Link không hợp lệ." };
+  const meta = trang_("Sách chia sẻ", COT_CS), n = meta.getLastRow();
+  let info = null;
+  if (n >= 2) meta.getRange(2, 1, n - 1, 8).getValues().forEach(r => { if (String(r[1]) === id) info = r; });
+  if (!info) return { ok: false, msg: "Không tìm thấy sách." };
+  if (/^kh[oó]a/i.test(String(info[7]).trim())) return { ok: false, msg: "Link này đã được tắt." };
+  const kho = trang_("Dữ liệu sách chia sẻ", ["Mã link", "Nén", "Dữ liệu"]);
+  const f = kho.getRange("A:A").createTextFinder(id).matchEntireCell(true).findNext();
+  if (!f) return { ok: false, msg: "Không tìm thấy sách." };
+  const row = kho.getRange(f.getRow(), 1, 1, kho.getLastColumn()).getValues()[0];
+  const data = row.slice(2).filter(String).map(x => String(x).replace(/^~/, "")).join("");
+  return { ok: true, ten: String(info[3]), che: String(info[5]) === "Cuộn" ? "cuon" : "lat", z: row[1] === "z", data: data };
 }

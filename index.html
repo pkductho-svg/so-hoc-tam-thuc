@@ -16,6 +16,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" href="icon-192.png">
+<script>if(/[?&]xem=/.test(location.search))document.documentElement.classList.add("chexem")</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&family=EB+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,500&display=swap" rel="stylesheet">
 <style>
 #gate{position:fixed;inset:0;z-index:99;background:radial-gradient(circle at 50% 30%,#2a2a4a,#0f172a 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px}#gate[hidden]{display:none!important}#gate .glogo{width:170px;height:170px;border-radius:50%;margin-bottom:14px;box-shadow:0 0 50px #8b5cf655,0 0 18px #38bdf833}
@@ -202,6 +203,12 @@ details.gt{background:var(--hl);border-radius:8px;padding:6px 10px;margin:4px 0 
 .chedo{display:flex;gap:8px;justify-content:center;margin:0 0 14px}
 .chedo{flex-wrap:wrap;align-items:center}.chedo .mlb{margin-left:10px;font-size:13px;color:#4c1d95;font-weight:600}
 .pdfroot.a5s .tg h2{font-size:14px;letter-spacing:.2px}.pdfroot.a5s .tg .chuong{margin:0 0 8px;padding:8px 0}.pdfroot.a5s .tg .tri{margin-bottom:24px}.pdfroot.a5s .tg .tgd{margin:4px 0}.pdfroot.a5s .tg{padding-top:6px;padding-bottom:6px}
+#sachQt[hidden],#sachLink[hidden]{display:none!important}
+.qth{font-size:14px;color:#4c1d95!important;margin:16px 0 2px;border-top:1px solid #ede9fe;padding-top:12px}.qtrow{display:flex;gap:6px;margin-top:6px}.qtrow input{flex:1;font:inherit;padding:8px 10px;border:1px solid #d8ccf6;border-radius:8px;min-width:0}
+.qtds{margin-top:6px;font-size:13px}.qti{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed #e4dcfb}.qti span{overflow-wrap:anywhere}
+.dibox>button:not(.didong):not(.chip){margin-top:10px;width:100%}
+.chexem body>*:not(#sach){display:none!important}.chexem #sach.sachov[hidden]{display:flex!important}
+.chexem #sachTai,.chexem #sachIn,.chexem #sachDong,.chexem #sachQt,.chexem #sachLink{display:none!important}.chexem #sachXem{-webkit-user-select:none;user-select:none}
 /* ---- Sách màu cổ điển (vintage) ---- */
 .pdfroot.co{--card:#fbf4e3;--tx:#3a2a18;--mu:#7a6448;--pr:#8a5a1c;--dk:#5b3a12;--ac:#9a3412;--bd:#d8c294;--hl:#f3e6c6;background:radial-gradient(ellipse at 50% 42%,#fbf5e4 0%,#f4e9cf 58%,#e6d2a5 100%);color:#2f2214;font-family:"EB Garamond",Georgia,"Times New Roman",serif;font-size:14.5px;line-height:1.5}
 .pdfroot.co.pg::before{content:"";position:absolute;inset:12px;border:1px solid #c4a468;border-radius:2px}
@@ -484,6 +491,77 @@ async function guiMayChu(o,phan){
  if(!o.code)return{ok:false,msg:"Máy này chưa kích hoạt mã."};
  try{const r=await fetch(window.LIC_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)});return await r.json()}
  catch(e){return{ok:false,msg:"Không kết nối được máy chủ. Vui lòng thử lại."}}}
+/* ===== VAI TRÒ ADMIN / MOD và LIÊN HỆ IN TRÊN SÁCH ===== */
+let VT=null;
+async function layVaiTro(){
+ if(!window.LIC_URL||!LIC.count()){VT=null;return null}
+ const r=await Promise.race([guiMayChu({loai:"thongTin"},"boso"),new Promise(ok=>setTimeout(()=>ok(null),7000))]);
+ if(r&&r.ok){VT=r;try{localStorage.setItem("vai_tro",JSON.stringify(r))}catch(e){}}
+ else{try{VT=JSON.parse(localStorage.getItem("vai_tro")||"null")}catch(e){VT=null}}
+ return VT}
+function lienHeSach(){const A=window.APP||{};
+ if(VT&&VT.vaiTro&&VT.sdt)return{ten:VT.ten||"",sdt:VT.sdt};
+ if(VT&&VT.lienHe&&VT.lienHe.sdt)return VT.lienHe;
+ return A.sdt?{ten:"",sdt:A.sdt}:null}
+function capNutVT(){const q=document.getElementById("sachQt"),l=document.getElementById("sachLink");
+ if(q)q.hidden=!(VT&&VT.vaiTro);if(l)l.hidden=!(VT&&VT.vaiTro=="admin")}
+function moQT(){document.getElementById("qt").hidden=false;veQT()}
+function hai(b,fn){b.onclick=()=>{if(b.dataset.ok){fn()}else{b.dataset.ok=1;b.textContent="Chắc chắn?";setTimeout(()=>{delete b.dataset.ok;b.textContent=b.dataset.t},3000)}}}
+async function veQT(){
+ const $$=id=>document.getElementById(id),n=$$("qtNoi"),v=VT||{},ad=v.vaiTro=="admin";
+ n.innerHTML=`<p class="note">Vai trò của bạn: <b>${ad?"Admin":"Mod"}</b></p>
+ <h3 class="qth">Liên hệ in trên sách</h3><p class="note">Sách bạn tạo và sách của khách bạn phụ trách sẽ in tên và số điện thoại này.</p>
+ <label>Tên hiển thị<input id="qtTen" value="${esc2(v.ten||"")}"></label><label>Số điện thoại<input id="qtSdt" inputmode="tel" value="${esc2(v.sdt||"")}"></label>
+ <button id="qtLuu">Lưu thông tin</button><p id="qtM1" class="note"></p>
+ <h3 class="qth">Khách của tôi</h3><p class="note">Nhập mã kích hoạt của khách để gán khách cho bạn.</p>
+ <div class="qtrow"><input id="qtMaK" placeholder="Mã của khách"><button id="qtGan" class="chip">Gán</button></div><p id="qtM2" class="note"></p><div id="qtDsK" class="qtds">Đang tải...</div>
+ ${ad?`<h3 class="qth">Quản lý Mod</h3><label>Mã kích hoạt của Mod<input id="qtMaM"></label><label>Tên Mod<input id="qtTenM"></label><label>Số điện thoại Mod<input id="qtSdtM" inputmode="tel"></label><button id="qtThemM">Thêm hoặc cập nhật Mod</button><p id="qtM3" class="note"></p><div id="qtDsM" class="qtds">Đang tải...</div>`:""}`;
+ const val=id=>$$(id).value.trim();
+ $$("qtLuu").onclick=async()=>{$$("qtM1").textContent="Đang lưu...";const r=await guiMayChu({loai:"doiSdt",ten:val("qtTen"),sdt:val("qtSdt")},"boso");
+  if(!r.ok)return $$("qtM1").textContent=r.msg||"Chưa lưu được.";VT.ten=val("qtTen");VT.sdt=val("qtSdt");try{localStorage.setItem("vai_tro",JSON.stringify(VT))}catch(e){}
+  $$("qtM1").textContent="Đã lưu. Đang cập nhật sách...";$$("qt").hidden=true;BS.moSach()};
+ const dsK=async()=>{const r=await guiMayChu({loai:"dsKhach"},"boso"),b=$$("qtDsK");if(!b)return;
+  if(!r.ok)return b.textContent=r.msg||"Chưa tải được danh sách.";
+  b.innerHTML=r.ds.length?r.ds.map(k=>`<div class="qti"><span><b>${esc2(k.ma)}</b>${k.ghiChu?" · "+esc2(k.ghiChu):""}</span><button class="chip" data-t="Bỏ gán" data-ma="${esc2(k.ma)}">Bỏ gán</button></div>`).join(""):'<p class="note">Chưa có khách nào.</p>';
+  b.querySelectorAll("button").forEach(x=>hai(x,async()=>{const r=await guiMayChu({loai:"boGan",ma:x.dataset.ma},"boso");if(!r.ok)$$("qtM2").textContent=r.msg;dsK()}))};
+ $$("qtGan").onclick=async()=>{const ma=val("qtMaK");if(!ma)return;$$("qtM2").textContent="Đang gán...";const r=await guiMayChu({loai:"ganKhach",ma},"boso");
+  $$("qtM2").textContent=r.ok?"Đã gán mã "+ma.toUpperCase()+".":(r.msg||"Chưa gán được.");if(r.ok){$$("qtMaK").value="";dsK()}};
+ dsK();
+ if(!ad)return;
+ const dsM=async()=>{const r=await guiMayChu({loai:"dsMod"},"boso"),b=$$("qtDsM");if(!b)return;
+  if(!r.ok)return b.textContent=r.msg||"Chưa tải được danh sách.";
+  b.innerHTML=r.ds.map(m=>`<div class="qti"><span><b>${esc2(m.ma)}</b> · ${m.vaiTro=="admin"?"Admin":"Mod"}${m.ten?" · "+esc2(m.ten):""}${m.sdt?" · "+esc2(m.sdt):""}</span>${m.vaiTro=="mod"?`<button class="chip" data-t="Xóa" data-ma="${esc2(m.ma)}">Xóa</button>`:""}</div>`).join("")||'<p class="note">Chưa có Mod nào.</p>';
+  b.querySelectorAll("button").forEach(x=>hai(x,async()=>{const r=await guiMayChu({loai:"xoaMod",ma:x.dataset.ma},"boso");$$("qtM3").textContent=r.ok?"Đã xóa Mod "+x.dataset.ma+".":(r.msg||"Chưa xóa được.");dsM()}))};
+ $$("qtThemM").onclick=async()=>{const ma=val("qtMaM");if(!ma)return $$("qtM3").textContent="Nhập mã kích hoạt của Mod.";$$("qtM3").textContent="Đang lưu...";
+  const r=await guiMayChu({loai:"luuMod",ma,ten:val("qtTenM"),sdt:val("qtSdtM")},"boso");$$("qtM3").textContent=r.ok?"Đã lưu Mod "+ma.toUpperCase()+".":(r.msg||"Chưa lưu được.");
+  if(r.ok){["qtMaM","qtTenM","qtSdtM"].forEach(i=>$$(i).value="");dsM()}};
+ dsM()}
+/* ===== LINK XEM SÁCH ONLINE ===== */
+async function nen(str){
+ if(!window.CompressionStream)return{z:0,data:btoa(unescape(encodeURIComponent(str)))};
+ const buf=new Uint8Array(await new Response(new Blob([str]).stream().pipeThrough(new CompressionStream("gzip"))).arrayBuffer());
+ let b="";for(let i=0;i<buf.length;i+=0x8000)b+=String.fromCharCode.apply(null,buf.subarray(i,i+0x8000));return{z:1,data:btoa(b)}}
+async function giaiNen(data,z){const bin=Uint8Array.from(atob(data),c=>c.charCodeAt(0));
+ if(!z)return new TextDecoder().decode(bin);
+ return await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream("gzip"))).text()}
+let CS_CHE="lat";
+function moChiaSe(){const $$=id=>document.getElementById(id);$$("chiase").hidden=false;$$("csKq").innerHTML="";$$("csMsg").textContent="";
+ $$("csChe").querySelectorAll("button").forEach(b=>{b.classList.toggle("on",b.dataset.c==CS_CHE);b.onclick=()=>{CS_CHE=b.dataset.c;moChiaSe()}})}
+async function taoLink(){const $$=id=>document.getElementById(id),msg=$$("csMsg"),a=BS.args;
+ msg.textContent="Đang nén và tải sách lên...";$$("csTao").disabled=true;
+ try{const {z,data}=await nen(BS.sachHtml());
+  const r=await guiMayChu({loai:"chiaSe",data,z,ten:a[0],ns:a[1]+"/"+a[2]+"/"+a[3],che:CS_CHE,mau:BS.mau},"boso");
+  if(!r.ok)return msg.textContent=r.msg||"Chưa tạo được link.";
+  const url=location.origin+location.pathname+"?xem="+r.id;msg.textContent="";
+  $$("csKq").innerHTML=`<p>Link đã sẵn sàng, gửi cho khách:</p><div class="qtrow"><input id="csUrl" readonly value="${esc2(url)}"><button id="csCopy" class="chip">Sao chép</button></div><p class="note">Muốn tắt link: gõ "Khóa" ở cột Trạng thái trong trang tính "Sách chia sẻ".</p>`;
+  $$("csCopy").onclick=async()=>{try{await navigator.clipboard.writeText(url);$$("csCopy").textContent="Đã chép"}catch(e){$$("csUrl").select()}}}
+ finally{$$("csTao").disabled=false}}
+async function moXemOnline(id){const say=t=>{document.getElementById("sachMsg").textContent=t};
+ document.getElementById("sach").hidden=false;document.body.style.overflow="hidden";say("Đang mở sách...");
+ try{const r=await fetch(window.LIC_URL+"?xem="+encodeURIComponent(id),{cache:"no-store"}),j=await r.json();
+  if(!j.ok)return say(j.msg||"Không mở được sách.");
+  await BS.xemSach(await giaiNen(j.data,j.z),j.ten,j.che);say("")}
+ catch(e){console.error(e);say("Không mở được sách. Vui lòng kiểm tra mạng rồi tải lại trang.")}}
 const DA_GHI={};
 function ghiLichSu(phan,ten,ns){
  let dy=null;try{dy=localStorage.getItem("dong_y_luu")}catch(e){}
@@ -780,7 +858,7 @@ function biaSach(R,ten,d,m,y,sau){
  const e=(PAID&&PAID.duongDoi&&PAID.duongDoi[String(R.duongDoi)])||((window.ND_FREE||{}).yNghia||{}).duongDoi?.[String(R.duongDoi)];
  const phu=e&&e.tieuDe.includes(" — ")?e.tieuDe.split(" — ").slice(1).join(" — "):"";
  const pg=trangTrong(sau?"bia biasau":"bia");
- pg.innerHTML=sau?`<div class="khung"><img src="logo-tron.png" alt=""><div class="th">HATHA INSIGHT</div><p class="bs-loi">${esc(window.LOI_CAM_ON||"Cảm ơn bạn đã tin tưởng.")}</p><p class="bs-lh">${esc((window.APP&&APP.sdt)?"Liên hệ: "+APP.sdt:"")}</p><div class="bs-ten">Số Học Tâm Thức</div></div>`:
+ pg.innerHTML=sau?`<div class="khung"><img src="logo-tron.png" alt=""><div class="th">HATHA INSIGHT</div><p class="bs-loi">${esc(window.LOI_CAM_ON||"Cảm ơn bạn đã tin tưởng.")}</p><p class="bs-lh">${(()=>{const l=lienHeSach();return l?"Liên hệ: "+esc((l.ten?l.ten+" · ":"")+l.sdt):""})()}</p><div class="bs-ten">Số Học Tâm Thức</div></div>`:
  `<div class="khung"><img src="logo-tron.png" alt=""><div class="th">SỐ HỌC TÂM THỨC</div><div class="gach"></div><div class="nho">Cuốn sách của riêng</div><div class="ten">${esc(ten)}</div><div class="ns">Sinh ngày ${d}/${m}/${y}</div><div class="gach"></div><div class="dd">Đường Đời ${R.duongDoi}</div>${phu?`<div class="phu">${esc(phu)}</div>`:""}<div class="chan">Hatha Insight</div></div>`;
  return pg}
 async function taoSach(say){
@@ -832,10 +910,10 @@ async function taoSach(say){
  all.forEach(p=>hold.appendChild(p));
  chanTrang(all,1,i=>i==0||i==1||i==all.length-1);
  return {pages:all,hold,ten}}
-let CHE="lat";
+let CHE="lat",XEM=false;
 function napLat(){return window.St?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="page-flip.browser.js";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
 async function hienSach(xem){
- xem.innerHTML="";const bar=document.createElement("div");bar.className="chedo";bar.innerHTML=`<button class="chip ${CHE=="lat"?"on":""}" data-c="lat">Lật trang</button><button class="chip ${CHE=="cuon"?"on":""}" data-c="cuon">Xem dạng cuộn</button><span class="mlb">Màu sách:</span><button class="chip ${MAU=="hatha"?"on":""}" data-m="hatha">Hatha tím</button><button class="chip ${MAU=="co"?"on":""}" data-m="co">Cổ điển vintage</button>`;xem.appendChild(bar);
+ xem.innerHTML="";const bar=document.createElement("div");bar.className="chedo";bar.innerHTML=`<button class="chip ${CHE=="lat"?"on":""}" data-c="lat">Lật trang</button><button class="chip ${CHE=="cuon"?"on":""}" data-c="cuon">Xem dạng cuộn</button><span class="mlb">Màu sách:</span><button class="chip ${MAU=="hatha"?"on":""}" data-m="hatha">Hatha tím</button><button class="chip ${MAU=="co"?"on":""}" data-m="co">Cổ điển vintage</button>`;if(!XEM)xem.appendChild(bar);
  bar.querySelectorAll("[data-c]").forEach(b=>b.onclick=()=>{CHE=b.dataset.c;hienSach(xem)});
  bar.querySelectorAll("[data-m]").forEach(b=>b.onclick=()=>{if(b.dataset.m==MAU)return;MAU=b.dataset.m;try{localStorage.setItem("mau_sach",MAU)}catch(e){}moSach()});
  const sizeOf=mx=>{const w=Math.max(200,Math.min(mx,A5.W));return{w,h:Math.round(A5.HP*w/A5.W),k:w/A5.W}};
@@ -855,11 +933,21 @@ async function hienSach(xem){
  const ds=document.createElement("div");ds.className="dstrang";xem.appendChild(ds);
  const {w,h,k}=sizeOf(xem.clientWidth-24);
  SACH.pages.forEach(p=>{const f=document.createElement("div");f.className="ktr";f.style.width=w+"px";f.style.height=h+"px";f.appendChild(tr(p,k));ds.appendChild(f)})}
+async function xemSach(html,ten,che){
+ const box=document.createElement("div");box.innerHTML=html;
+ box.querySelectorAll("script,iframe,object,embed,link,meta").forEach(e=>e.remove());
+ box.querySelectorAll("*").forEach(e=>[...e.attributes].forEach(a=>{if(/^on/i.test(a.name))e.removeAttribute(a.name)}));
+ const pages=[...box.children].filter(p=>p.classList.contains("pg"));
+ if(pages.some(p=>p.classList.contains("co"))&&document.fonts)await Promise.all(["400","italic 400","600","700"].map(w=>document.fonts.load(w+' 16px "EB Garamond"'))).catch(()=>{});
+ SACH={pages,hold:box,ten};CHE=che=="cuon"?"cuon":"lat";XEM=true;
+ document.querySelector("#sach .sachbar b").textContent="📖 Sách của "+ten;document.title="Sách của "+ten;
+ await hienSach($("sachXem"))}
 async function moSach(){
  const ov=$("sach"),xem=$("sachXem"),say=t=>{$("sachMsg").textContent=t};
  ov.hidden=false;document.body.style.overflow="hidden";xem.innerHTML="";say("Đang chuẩn bị sách...");
  if(SACH){SACH.hold.remove();SACH=null}
  try{
+  await layVaiTro();capNutVT();
   SACH=await taoSach(say);
   await hienSach(xem);
   say(SACH.pages.length+" trang khổ A5");
@@ -871,7 +959,7 @@ async function taiSach(){
  const fn="Sach-ca-nhan-"+slug(SACH.ten.toUpperCase())+"-A5.pdf";
  try{await giaoPdf(await xuatPdf(SACH.pages,A5,fn,say),fn,say)}catch(e){console.error(e);say("Không tạo được PDF, vui lòng thử lại.")}
 }
- return{render,popup,calc,traCuu,moSach,dongSach,taiSach,get last(){return R},get args(){return ARGS},get mau(){return MAU}};
+ return{render,popup,calc,traCuu,moSach,dongSach,taiSach,xemSach,sachHtml:()=>SACH?SACH.pages.map(p=>p.outerHTML).join(""):"",get last(){return R},get args(){return ARGS},get mau(){return MAU}};
 })();
 $("outB").addEventListener("click",e=>{const el=e.target.closest("[data-k]");if(el)BS.popup(el.dataset.k,el.dataset.v)});
 const closeOv=()=>$("ov").classList.remove("on");$("ov").onclick=closeOv;$("ovx").onclick=closeOv;
@@ -1078,6 +1166,7 @@ const LIC=(()=>{
  return{on,add,revalidate,key,ma,dev:()=>dev,has:p=>perms.has(p),count:()=>Object.keys(codes).length}
 })();
 (async function(){
+ if(/[?&]xem=/.test(location.search))return;
  const g=$("gate"),msg=t=>{$("gmsg").textContent=t||""};
  const unlock=()=>{document.body.classList.remove("locked");g.hidden=true;refreshTabs()};
  const show=t=>{document.body.classList.add("locked");g.hidden=false;msg(t)};
@@ -1092,16 +1181,19 @@ const LIC=(()=>{
  if(LIC.count()){show("Đang kiểm tra...");await LIC.revalidate();if(LIC.count())unlock();else show("Mã đã hết hiệu lực, vui lòng nhập mã mới. Bạn vẫn có thể xem miễn phí 3 chỉ số cốt lõi.")}
  else{let gst=null;try{gst=localStorage.getItem("guest")}catch(e){}if(gst){TAB="boso";unlock()}else show("")}
 })();
+{const x=new URLSearchParams(location.search).get("xem");if(x)addEventListener("DOMContentLoaded",()=>moXemOnline(x))}
 $("v").value=new Date().getFullYear();
 $("go").onclick=go;
 document.querySelectorAll(".form input").forEach(i=>i.addEventListener("keydown",e=>{if(e.key=="Enter")go()}));
 if(window.google&&google.script&&google.script.run)google.script.run.withSuccessHandler(r=>{if(r=="admin")setRole("admin")}).withFailureHandler(()=>{}).getRole();
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
-<div id="sach" class="sachov" hidden><div class="sachbar"><b>📖 Sách cá nhân</b><span id="sachMsg" class="note"></span><span class="sp"></span><button id="sachTai" class="chip">Tải bản thảo A5 (PDF)</button><button id="sachIn" class="chip sachchip">Đặt in sách</button><button id="sachDong" class="chip">Đóng</button></div><div id="sachXem"></div>
+<div id="sach" class="sachov" hidden><div class="sachbar"><b>📖 Sách cá nhân</b><span id="sachMsg" class="note"></span><span class="sp"></span><button id="sachTai" class="chip">Tải bản thảo A5 (PDF)</button><button id="sachIn" class="chip sachchip">Đặt in sách</button><button id="sachQt" class="chip" hidden>⚙️ Quản trị</button><button id="sachLink" class="chip" hidden>🔗 Link xem online</button><button id="sachDong" class="chip">Đóng</button></div><div id="sachXem"></div>
+<div id="qt" class="datin" hidden><div class="dibox"><button id="qtDong" class="didong" aria-label="Đóng">×</button><h2>Quản trị</h2><div id="qtNoi"></div></div></div>
+<div id="chiase" class="datin" hidden><div class="dibox"><button id="csDong" class="didong" aria-label="Đóng">×</button><h2>Link xem sách online</h2><p class="note">Khách mở link chỉ xem được sách: không đổi màu, không tải PDF, không đặt in.</p><label>Kiểu xem cho khách</label><div class="chedo" id="csChe" style="justify-content:flex-start;margin:6px 0 0"><button class="chip" data-c="lat">Lật trang</button><button class="chip" data-c="cuon">Cuộn</button></div><button id="csTao" style="margin-top:12px;width:100%">Tạo link</button><p id="csMsg" class="note"></p><div id="csKq"></div></div></div>
 <div id="datin" class="datin" hidden><div class="dibox"><button id="diDong" class="didong" aria-label="Đóng">×</button><h2>Đặt in sách cá nhân</h2><p class="note" id="diTen"></p>
 <div id="diForm"><label>Người nhận<input id="diNhan" autocomplete="name"></label><label>Số điện thoại<input id="diSdt" inputmode="tel" autocomplete="tel"></label><label>Địa chỉ nhận sách<textarea id="diDc" rows="2" autocomplete="street-address"></textarea></label><label>Số lượng cuốn<input id="diSl" type="number" min="1" value="1"></label><label>Ghi chú<textarea id="diGc" rows="2"></textarea></label><button id="diGui">Gửi đơn</button><div id="diMsg" class="note"></div></div>
 <div id="diKq"></div></div></div></div>
-<script>document.getElementById("sachDong").onclick=()=>BS.dongSach();document.getElementById("sachTai").onclick=()=>BS.taiSach();document.getElementById("sachIn").onclick=moDatIn;document.getElementById("diDong").onclick=()=>{document.getElementById("datin").hidden=true};document.getElementById("diGui").onclick=guiDatIn;</script>
+<script>document.getElementById("sachDong").onclick=()=>BS.dongSach();document.getElementById("sachTai").onclick=()=>BS.taiSach();document.getElementById("sachIn").onclick=moDatIn;document.getElementById("sachQt").onclick=moQT;document.getElementById("qtDong").onclick=()=>{document.getElementById("qt").hidden=true};document.getElementById("sachLink").onclick=moChiaSe;document.getElementById("csDong").onclick=()=>{document.getElementById("chiase").hidden=true};document.getElementById("csTao").onclick=taoLink;document.getElementById("diDong").onclick=()=>{document.getElementById("datin").hidden=true};document.getElementById("diGui").onclick=guiDatIn;</script>
 </body>
 </html>
