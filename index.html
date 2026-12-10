@@ -891,6 +891,9 @@ async function taoSach(say){
    const g=u.querySelector("h3.dg");if(g)toc.push({t:g.textContent,r:id,nhom:1});
    u.querySelectorAll(":scope>.pd").forEach(pd=>{const h=pd.querySelector(".pdh");if(!h)return;const sp=h.querySelector("span"),b=h.querySelector("b"),i=h.querySelector("i");
     toc.push({t:(sp?sp.textContent:"")+" "+(b?b.textContent:"")+(i?" · "+i.textContent:""),r:id})})}});
+ // bỏ tiêu đề trùng với tên chương
+ units.forEach(u=>{const c=u.querySelector(".chuong .cten");if(!c)return;const nt=x=>x.textContent.trim().toLowerCase().replace(/\s+/g," ");
+  u.querySelectorAll("h2").forEach(h=>{if(nt(h)==nt(c))h.remove()})});
  // thu nhỏ tam giác để mỗi tam giác gọn trong một trang
  {const meo=document.createElement("div");meo.className="pdfroot "+cls;meo.style.padding="0";meo.style.cssText=`width:${A5.W-A5.PI-A5.PO}px;position:absolute;left:0;top:0;visibility:hidden`;hold.appendChild(meo);
   const HC=A5.HP-A5.PT-A5.PB-16; // chừa lề trên của khối
