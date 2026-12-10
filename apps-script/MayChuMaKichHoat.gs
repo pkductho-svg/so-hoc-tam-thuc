@@ -16,6 +16,17 @@
    cho mã có quyền boso hoặc all. KHÔNG dán khóa vào mã nguồn trên GitHub.
    ===================================================================== */
 
+/* ========== THÔNG TIN NGÂN HÀNG CHO MÃ QR ĐẶT IN SÁCH ==========
+   Điền vào đây rồi Deploy → Manage deployments → bút chì → New version → Deploy.
+   ma: mã ngân hàng theo VietQR, ví dụ VCB, TCB, MB, ACB, BIDV, ICB (VietinBank), VBA (Agribank)...
+   Để trống stk thì app vẫn nhận đơn nhưng chưa hiện mã QR. */
+const NGAN_HANG = {
+  ma: "",      // mã ngân hàng, ví dụ "VCB"
+  tenNH: "",   // tên hiển thị, ví dụ "Vietcombank"
+  stk: "",     // số tài khoản
+  chuTk: ""    // tên chủ tài khoản, viết hoa không dấu, ví dụ "NGUYEN VAN A"
+};
+
 const SO_MAY_MAC_DINH = 2;       // mỗi mã dùng được trên bao nhiêu máy
 const TEN_BANG = "Mã kích hoạt";
 
@@ -121,7 +132,7 @@ function doPost(e) {
       const ma = "IN" + Utilities.getUuid().replace(/-/g, "").slice(0, 6).toUpperCase();
       trang_("Đơn in sách", ["Thời gian", "Mã đơn", "Mã kích hoạt", "Người được luận giải", "Ngày sinh", "Người nhận", "SĐT", "Địa chỉ", "Số lượng", "Ghi chú", "Trạng thái"])
         .appendRow([new Date(), ma, code, sach_(d.ten), sach_(d.ns), sach_(d.nguoiNhan), sach_(d.sdt), sach_(d.diaChi), Number(d.soLuong) || 1, sach_(d.ghiChu), "Chờ xác nhận"]);
-      return tra_({ ok: true, ma: ma });
+      return tra_({ ok: true, ma: ma, nh: (NGAN_HANG.ma && NGAN_HANG.stk) ? NGAN_HANG : null });
     }
     if (d.loai === "lichSu") {
       trang_("Lịch sử tra cứu", ["Thời gian", "Mã kích hoạt", "Phần", "Họ tên", "Ngày sinh", "Thiết bị"])

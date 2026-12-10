@@ -482,7 +482,7 @@ async function guiDatIn(){
  const r=await guiMayChu({loai:"datIn",ten:a[0],ns:a[1]+"/"+a[2]+"/"+a[3],nguoiNhan:v("diNhan"),sdt:v("diSdt"),diaChi:v("diDc"),soLuong:v("diSl")||1,ghiChu:v("diGc")},"boso");
  if(!r.ok)return msg.textContent=r.msg||"Chưa gửi được đơn, vui lòng thử lại.";
  msg.textContent="";document.getElementById("diForm").hidden=true;
- const nh=(window.APP&&APP.nganHang)||{},nd="IN SACH "+r.ma;
+ const nh=r.nh||{},nd="IN SACH "+r.ma;
  const qr=nh.ma&&nh.stk?`<img class="qr" alt="Mã QR chuyển khoản" src="https://img.vietqr.io/image/${encodeURIComponent(nh.ma)}-${encodeURIComponent(nh.stk)}-compact2.png?addInfo=${encodeURIComponent(nd)}&accountName=${encodeURIComponent(nh.chuTk||"")}"><p class="note">${esc2(nh.tenNH||nh.ma)} · ${esc2(nh.stk)} · ${esc2(nh.chuTk||"")}</p>`:"";
  document.getElementById("diKq").innerHTML=`<h3>Đã nhận đơn ${esc2(r.ma)}</h3><p>Cảm ơn bạn! Hatha Insight sẽ liên hệ qua số điện thoại bạn để lại để xác nhận đơn và báo giá in sách.</p>${qr?`<p>Khi đã thống nhất, bạn có thể chuyển khoản bằng mã QR dưới đây. Nội dung chuyển khoản đã ghi sẵn: <b>${esc2(nd)}</b>. Số tiền bạn nhập theo báo giá đã nhận.</p>${qr}`:""}<p class="note">${(window.APP&&APP.sdt)?"Cần hỗ trợ ngay: "+esc2(APP.sdt):""}</p>`}
 const esc2=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
