@@ -561,7 +561,8 @@ async function taoLink(){const $$=id=>document.getElementById(id),msg=$$("csMsg"
  try{const {z,data}=await nen(BS.sachHtml());
   const r=await guiMayChu({loai:"chiaSe",data,z,ten:a[0],ns:a[1]+"/"+a[2]+"/"+a[3],che:CS_CHE,mau:BS.mau},"boso");
   if(!r.ok)return msg.textContent=r.msg||"Chưa tạo được link.";
-  const url=location.origin+location.pathname+"?xem="+r.id;msg.textContent="";
+  const slug=String(a[0]||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/đ/g,"d").replace(/Đ/g,"D").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+  const url=location.origin+location.pathname+"?xem="+(slug?slug+"-":"")+r.id;msg.textContent="";
   $$("csKq").innerHTML=`<p>Link đã sẵn sàng, gửi cho khách:</p><div class="qtrow"><input id="csUrl" readonly value="${esc2(url)}"><button id="csCopy" class="chip">Sao chép</button></div><p class="note">Muốn tắt link: gõ "Khóa" ở cột Trạng thái trong trang tính "Sách chia sẻ".</p>`;
   $$("csCopy").onclick=async()=>{try{await navigator.clipboard.writeText(url);$$("csCopy").textContent="Đã chép"}catch(e){$$("csUrl").select()}}}
  finally{$$("csTao").disabled=false}}
@@ -1190,7 +1191,7 @@ const LIC=(()=>{
  if(LIC.count()){show("Đang kiểm tra...");await LIC.revalidate();if(LIC.count())unlock();else show("Mã đã hết hiệu lực, vui lòng nhập mã mới. Bạn vẫn có thể xem miễn phí 3 chỉ số cốt lõi.")}
  else{let gst=null;try{gst=localStorage.getItem("guest")}catch(e){}if(gst){TAB="boso";unlock()}else show("")}
 })();
-{const x=new URLSearchParams(location.search).get("xem");if(x)addEventListener("DOMContentLoaded",()=>moXemOnline(x))}
+{const x=new URLSearchParams(location.search).get("xem");if(x)addEventListener("DOMContentLoaded",()=>moXemOnline(x.split("-").pop()))}
 $("v").value=new Date().getFullYear();
 $("go").onclick=go;
 document.querySelectorAll(".form input").forEach(i=>i.addEventListener("keydown",e=>{if(e.key=="Enter")go()}));
