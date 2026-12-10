@@ -10,6 +10,10 @@
    Trạng thái: để trống = đang dùng; gõ "Khóa" để vô hiệu mã.
    Hạn dùng: để trống = vĩnh viễn; hoặc nhập ngày hết hạn.
    Cột I "Người phụ trách": mã của Mod phụ trách khách này (Mod tự gán trong app).
+   Cột J "Dành cho": mã của khách chỉ mở nội dung cho MỘT người (họ tên + ngày sinh).
+     App tự điền ở lần tra cứu đầu tiên, sau khi khách xác nhận.
+     Xóa ô này để khách gắn lại người khác; gõ * để mã dùng cho mọi người.
+     Mã của Admin/Mod (trang "Phân quyền") luôn dùng cho mọi người.
 
    PHÂN QUYỀN (trang tính "Phân quyền", tự tạo lần đầu):
      A Mã kích hoạt | B Vai trò (admin / mod) | C Tên hiển thị | D SĐT hiển thị | E Ghi chú
@@ -86,7 +90,7 @@ function doGet(e) {
   try {
     const sh = bang_(), n = sh.getLastRow();
     if (n < 2) return tra_({ ok: false, msg: "Mã không hợp lệ." });
-    const data = sh.getRange(2, 1, n - 1, 8).getValues();
+    const data = sh.getRange(2, 1, n - 1, Math.max(10, Math.min(sh.getLastColumn(), 10))).getValues();
     for (let i = 0; i < data.length; i++) {
       const r = data[i];
       if (String(r[0]).trim().toUpperCase() !== code) continue;
@@ -106,6 +110,8 @@ function doGet(e) {
       }
       const perms = String(r[1] || "all").trim() || "all";
       const out = { ok: true, perms: perms };
+      const hs = String(r[9] || "").trim();
+      if (hs === "*" || vaiTro_(code)) out.tu = true; else out.hs = hs;
       if (/(^|[,;\s|])(all|boso|vip|full|\*)([,;\s|]|$)/i.test(perms))
         out.k = PropertiesService.getScriptProperties().getProperty("BOSO_KEY") || "";
       return tra_(out);
@@ -209,6 +215,18 @@ function cotPhuTrach_() {
 }
 function xuLyVaiTro_(d, code) {
   const v = vaiTro_(code), loai = d.loai;
+  if (loai === "ganHoSo") {
+    const r = dongMa_(code);
+    if (!r) return { ok: false, msg: "Mã không hợp lệ." };
+    const sh = bang_(), cur = String(sh.getRange(r, 10).getValue() || "").trim();
+    if (v || cur === "*") return { ok: true, tu: true };
+    if (cur) return { ok: true, hs: cur };
+    const hs = String(d.hs || "").trim().toUpperCase();
+    if (!/^[A-Z ]{2,80}\|\d{2}\/\d{2}\/\d{4}$/.test(hs)) return { ok: false, msg: "Họ tên hoặc ngày sinh chưa hợp lệ." };
+    if (!sh.getRange(1, 10).getValue()) sh.getRange(1, 10).setValue("Dành cho").setFontWeight("bold").setBackground("#1a237e").setFontColor("#ffffff");
+    sh.getRange(r, 10).setNumberFormat("@").setValue(hs);
+    return { ok: true, hs: hs };
+  }
   if (loai === "thongTin") {
     const out = { ok: true, vaiTro: v ? v.vt : "", ten: v ? v.ten : "", sdt: v ? v.sdt : "" };
     if (!v) {

@@ -681,7 +681,8 @@ const BS=(()=>{
  const DATA=()=>window.BOSO_DATA||{};
  const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
  const GOC={11:2,22:4,33:6};
- const full=()=>can("boso");
+ let MO=true;
+ const full=()=>can("boso")&&MO;
  const mo=k=>FREE.includes(k)||full();
  // ---- Nội dung: phần miễn phí (noi-dung-mien-phi.js) + phần mã hóa (noi-dung.enc.json) ----
  let PAID=null,LOADING=null;
@@ -696,7 +697,7 @@ const BS=(()=>{
  function traCuu(k,v){
   v=String(v).split("/")[0].trim();
   const y=((DATA().yNghia||{})[k]||{})[v];if(y)return{tieuDe:"",html:"<p>"+esc(y).replace(/\n/g,"<br>")+"</p>"};
-  if(PAID&&PAID[k]&&PAID[k][v])return PAID[k][v];
+  if(MO&&PAID&&PAID[k]&&PAID[k][v])return PAID[k][v];
   const F=((window.ND_FREE||{}).yNghia||{})[k];if(F&&F[v])return F[v];
   return null}
  function lienKet(R){const rules=DATA().lienKet||[];if(!rules.length||!full())return[];
@@ -854,7 +855,7 @@ ${lk.length?`<div class="sec det"><h2>Luận giải liên kết các số</h2>${
   $("prtB").onclick=()=>savePdf($("outB"),"Bo-so-"+slug(NAME),$("pmsgB"));
   const sb=$("sachB");if(sb)sb.onclick=()=>moSach();
   $("allB").onclick=()=>{const ds=$("outB").querySelectorAll("details.cs"),op=![...ds].every(x=>x.open);ds.forEach(x=>x.open=op);$("allB").textContent=op?"Thu gọn luận giải":"Mở tất cả luận giải"};
-  const fb=$("frok");if(fb){const tryF=async()=>{const c=$("frcode").value.trim(),m=t=>{$("frmsg").textContent=t};if(!c)return m("Vui lòng nhập mã.");m("Đang kiểm tra...");const r=await LIC.add(c);if(!r.ok)return m(r.msg);refreshTabs();if(!full())return m("Mã hợp lệ nhưng chưa bao gồm phần Bộ số cá nhân.");BS.render(...ARGS)};fb.onclick=tryF;$("frcode").addEventListener("keydown",e=>{if(e.key=="Enter")tryF()})}
+  const fb=$("frok");if(fb){const tryF=async()=>{const c=$("frcode").value.trim(),m=t=>{$("frmsg").textContent=t};if(!c)return m("Vui lòng nhập mã.");m("Đang kiểm tra...");const r=await LIC.add(c);if(!r.ok)return m(r.msg);refreshTabs();if(!can("boso"))return m("Mã hợp lệ nhưng chưa bao gồm phần Bộ số cá nhân.");m("");goBo()};fb.onclick=tryF;$("frcode").addEventListener("keydown",e=>{if(e.key=="Enter")tryF()})}
   if(F&&!PAID&&LIC.key())napNoiDung().then(p=>{if(p&&ARGS)render(...ARGS)});
  }
  function popup(k,v){
@@ -989,7 +990,7 @@ async function taiSach(kho){
  const cfg=a4?{...A5,kho:"a4",scale:3.2,HP:735}:A5; // 735: vừa khít tỉ lệ A4, chỉ bớt 2px lề dưới
  try{await giaoPdf(await xuatPdf(SACH.pages,cfg,fn,say),fn,say)}catch(e){console.error(e);say("Không tạo được PDF, vui lòng thử lại.")}
 }
- return{render,popup,calc,traCuu,moSach,dongSach,taiSach,xemSach,zoom:doiZoom,sachHtml:()=>SACH?SACH.pages.map(p=>p.outerHTML).join(""):"",get last(){return R},get args(){return ARGS},get mau(){return MAU}};
+ return{setMo:v=>{MO=v},render,popup,calc,traCuu,moSach,dongSach,taiSach,xemSach,zoom:doiZoom,sachHtml:()=>SACH?SACH.pages.map(p=>p.outerHTML).join(""):"",get last(){return R},get args(){return ARGS},get mau(){return MAU}};
 })();
 $("outB").addEventListener("click",e=>{const el=e.target.closest("[data-k]");if(el)BS.popup(el.dataset.k,el.dataset.v)});
 const closeOv=()=>$("ov").classList.remove("on");$("ov").onclick=closeOv;$("ovx").onclick=closeOv;
@@ -1019,14 +1020,32 @@ function readForm(){
  if(!n||!d||!m||!y){er("Vui lòng nhập đầy đủ thông tin!");return null}
  if(d<1||d>31||m<1||m>12||y<1900||y>2100){er("Ngày, tháng hoặc năm sinh chưa hợp lệ.");return null}
  return{n,d,m,y}}
-function goNam(){
+/* ===== MÃ CHỈ DÙNG CHO MỘT NGƯỜI =====
+   Mã của khách được gắn với hồ sơ (họ tên + ngày sinh) ở lần tra cứu đầu tiên. Admin/Mod không bị giới hạn. */
+const hsKey=f=>norm(f.n).replace(/[^A-Z ]/g,"").replace(/\s+/g," ").trim()+"|"+String(f.d).padStart(2,"0")+"/"+String(f.m).padStart(2,"0")+"/"+f.y;
+const hsDoc=hs=>{const [t,ns]=String(hs).split("|");return (t||"")+(ns?" – sinh ngày "+ns:"")};
+function baoHs(hs){er("Mã kích hoạt của bạn dành riêng cho "+hsDoc(hs)+". Muốn xem cho người khác, vui lòng liên hệ Hatha Insight để mua thêm mã.")}
+function hoiGanHs(f){return new Promise(ok=>{const o=document.createElement("div");o.className="datin";o.style.zIndex="10001";
+ o.innerHTML=`<div class="dibox"><h2>Xác nhận người dùng mã</h2><p>Mỗi mã kích hoạt chỉ mở nội dung cho <b>một người</b>. Bạn xác nhận gắn mã với:</p><p style="font-size:16px"><b>${esc2(f.n)}</b><br>Sinh ngày ${f.d}/${f.m}/${f.y}</p><p class="note">Sau khi xác nhận, mã chỉ xem được cho người này. Hãy kiểm tra kỹ họ tên và ngày sinh.</p><div class="qtrow"><button id="hsCo" style="flex:1">Xác nhận</button><button id="hsKo" class="chip" style="flex:1">Để tôi sửa lại</button></div></div>`;
+ document.body.appendChild(o);const xong=v=>{o.remove();ok(v)};o.querySelector("#hsCo").onclick=()=>xong(true);o.querySelector("#hsKo").onclick=()=>xong(false)})}
+async function moHoSo(part,f){
+ if(!LIC.on||ROLE=="admin"||!LIC.has(part))return true;
+ const code=LIC.ma(part),info=LIC.info(code)||{};if(info.tu)return true;
+ const k=hsKey(f);if(info.hs){if(info.hs===k)return true;baoHs(info.hs);return false}
+ if(!await hoiGanHs(f))return null;
+ const r=await guiMayChu({loai:"ganHoSo",hs:k},part);
+ if(!r||!r.ok){er((r&&r.msg)||"Chưa xác nhận được, vui lòng thử lại.");return null}
+ LIC.setHs(code,r.hs||"",r.tu);if(r.tu||r.hs===k)return true;baoHs(r.hs);return false}
+async function goNam(){
  if(!can("namcn"))return refreshTabs();
  const f=readForm();if(!f)return;const Y=+$("v").value||new Date().getFullYear();
  if(Y<=f.y||Y-f.y>80)return er("Năm cần xem phải sau năm sinh và trong 80 năm.");
+ {const mo=await moHoSo("namcn",f);if(mo!==true){if(mo===false)$("out").innerHTML="";return}}
  $("v").value=Y;render(build(f.n,f.d,f.m,f.y,Y),Y)}
-function goBo(){
+async function goBo(){
  const f=readForm();if(!f)return;
- try{BS.render(f.n,f.d,f.m,f.y)}catch(e){console.error(e);er("Lỗi tính toán: "+e.message)}}
+ const mo=await moHoSo("boso",f);if(mo===null)return;BS.setMo(mo);const e0=$("err").textContent;
+ try{BS.render(f.n,f.d,f.m,f.y);if(!mo)er(e0)}catch(e){console.error(e);er("Lỗi tính toán: "+e.message)}}
 function go(){TAB=="boso"?goBo():goNam()}
 const PART={boso:"Bộ số cá nhân",namcn:"Năm cá nhân"};
 let TAB=(()=>{try{return localStorage.getItem("tab")||"boso"}catch(e){return"boso"}})();
@@ -1181,19 +1200,19 @@ const LIC=(()=>{
   return norm(window.DEFAULT_PERMS||ALL)}
  async function check(code){
   try{const r=await fetch(U+"?code="+encodeURIComponent(code)+"&dev="+encodeURIComponent(dev),{cache:"no-store"}),j=await r.json();
-   if(j.ok)return{ok:true,p:permsFrom(code,j),k:j.k||""};return{ok:false,msg:j.msg||"Mã không hợp lệ."}}
+   if(j.ok)return{ok:true,p:permsFrom(code,j),k:j.k||"",hs:j.hs||"",tu:!!j.tu};return{ok:false,msg:j.msg||"Mã không hợp lệ."}}
   catch(e){return{ok:false,net:true,msg:"Không kết nối được máy chủ. Vui lòng kiểm tra mạng rồi thử lại."}}}
- async function add(code){const r=await check(code);if(r.ok){codes[code]={p:r.p,k:r.k,ts:Date.now()};save();recompute()}return r}
+ async function add(code){const r=await check(code);if(r.ok){codes[code]={p:r.p,k:r.k,hs:r.hs,tu:r.tu,ts:Date.now()};save();recompute()}return r}
  async function revalidate(){
   for(const c of Object.keys(codes)){const r=await check(c);
-   if(r.ok)codes[c]={p:r.p,k:r.k||codes[c].k||"",ts:Date.now()};
+   if(r.ok)codes[c]={p:r.p,k:r.k||codes[c].k||"",hs:r.hs,tu:r.tu,ts:Date.now()};
    else if(r.net){if(Date.now()-(codes[c].ts||0)<7*864e5){if(!codes[c].p)codes[c].p=permsFrom(c,{})}else delete codes[c]}
    else delete codes[c]}
   save();recompute()}
  if(!on)ALL.forEach(x=>perms.add(x));else recompute();
  const key=()=>{for(const c of Object.values(codes))if(c.k&&(c.p||[]).includes("boso"))return c.k;for(const c of Object.values(codes))if(c.k)return c.k;return""};
  const ma=p=>{const ks=Object.keys(codes);return ks.find(c=>(codes[c].p||[]).includes(p))||ks[0]||""};
- return{on,add,revalidate,key,ma,dev:()=>dev,has:p=>perms.has(p),count:()=>Object.keys(codes).length}
+ return{on,add,revalidate,key,ma,dev:()=>dev,info:c=>codes[c]||null,setHs:(c,hs,tu)=>{if(codes[c]){codes[c].hs=hs||"";codes[c].tu=!!tu;save()}},has:p=>perms.has(p),count:()=>Object.keys(codes).length}
 })();
 (async function(){
  if(/[?&]xem=/.test(location.search))return;
