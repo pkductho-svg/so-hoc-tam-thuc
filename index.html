@@ -875,6 +875,7 @@ async function taoSach(say){
  if(!PAID)await napNoiDung();if(!PAID)throw new Error("Chưa có nội dung");
  const [ten,d,m,y]=ARGS,hold=document.createElement("div");hold.style.cssText="position:fixed;left:-10000px;top:0";document.body.appendChild(hold);
  const units=chuanBiKhoi($("outB"),true).filter(u=>!u.matches(".dau,.thanks,.freebox"));
+ units.forEach(u=>{if(u.matches(".luan")){const h=u.querySelector(":scope>h2");if(h)h.remove()}});
  const cls="a5s"+(MAU=="co"?" co":"");
  if(MAU=="co"&&document.fonts)await Promise.all(["400","italic 400","500","600","700"].map(w=>document.fonts.load(w+' 16px "EB Garamond"'))).catch(()=>{});
  // chương và mốc cho mục lục
