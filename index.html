@@ -209,7 +209,7 @@ details.gt{background:var(--hl);border-radius:8px;padding:6px 10px;margin:4px 0 
 .qtds{margin-top:6px;font-size:13px}.qti{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed #e4dcfb}.qti span{overflow-wrap:anywhere}
 .dibox>button:not(.didong):not(.chip){margin-top:10px;width:100%}
 .chexem body>*:not(#sach){display:none!important}.chexem #sach.sachov[hidden]{display:flex!important}
-.chexem #sachTai,.chexem #sachIn,.chexem #sachDong,.chexem #sachQt,.chexem #sachLink{display:none!important}.chexem #sachXem{-webkit-user-select:none;user-select:none}
+.chexem #sachTai,.chexem #sachTai4,.chexem #sachIn,.chexem #sachDong,.chexem #sachQt,.chexem #sachLink{display:none!important}.chexem #sachXem{-webkit-user-select:none;user-select:none}
 /* canh đều hai bên trong sách */
 .pdfroot.a5s p,.pdfroot.a5s li,.pdfroot.a5s .cb,.pdfroot.a5s .tgn,.pdfroot.a5s .tim,.pg.ngo .ngo-in p{text-align:justify;text-justify:inter-word}
 .pdfroot.a5s .tgd,.pdfroot.a5s .tgd p,.pdfroot.a5s .chuong,.pdfroot.a5s .chuong *,.pdfroot.a5s .tl,.pdfroot.a5s .bc,.pdfroot.a5s .k,.pdfroot.a5s td,.pdfroot.a5s th{text-align:initial}
@@ -982,10 +982,12 @@ async function moSach(){LATI=0;
  }catch(e){console.error(e);say("Chưa tạo được sách: "+(e.message||"lỗi"))}
 }
 function dongSach(){$("sach").hidden=true;document.body.style.overflow=""}
-async function taiSach(){
+async function taiSach(kho){
  const say=t=>{$("sachMsg").textContent=t};if(!SACH)return;if(!window.html2pdf)return say("Công cụ PDF chưa tải xong.");
- const fn="Sach-ca-nhan-"+slug(SACH.ten.toUpperCase())+"-A5.pdf";
- try{await giaoPdf(await xuatPdf(SACH.pages,A5,fn,say),fn,say)}catch(e){console.error(e);say("Không tạo được PDF, vui lòng thử lại.")}
+ const a4=kho=="a4",fn="Sach-ca-nhan-"+slug(SACH.ten.toUpperCase())+(a4?"-A4.pdf":"-A5.pdf");
+ // bản A4: cùng bố cục với bản A5, phóng to 141% để chữ to hơn (A4 và A5 cùng tỉ lệ khổ giấy)
+ const cfg=a4?{...A5,kho:"a4",scale:3.2,HP:735}:A5; // 735: vừa khít tỉ lệ A4, chỉ bớt 2px lề dưới
+ try{await giaoPdf(await xuatPdf(SACH.pages,cfg,fn,say),fn,say)}catch(e){console.error(e);say("Không tạo được PDF, vui lòng thử lại.")}
 }
  return{render,popup,calc,traCuu,moSach,dongSach,taiSach,xemSach,zoom:doiZoom,sachHtml:()=>SACH?SACH.pages.map(p=>p.outerHTML).join(""):"",get last(){return R},get args(){return ARGS},get mau(){return MAU}};
 })();
@@ -1216,12 +1218,12 @@ document.querySelectorAll(".form input").forEach(i=>i.addEventListener("keydown"
 if(window.google&&google.script&&google.script.run)google.script.run.withSuccessHandler(r=>{if(r=="admin")setRole("admin")}).withFailureHandler(()=>{}).getRole();
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
-<div id="sach" class="sachov" hidden><div class="sachbar"><b>📖 Sách cá nhân</b><span id="sachMsg" class="note"></span><span class="sp"></span><span class="zoomc"><button id="zOut" class="chip" aria-label="Thu nhỏ">−</button><button id="zPct" class="chip" title="Về 100%">100%</button><button id="zIn" class="chip" aria-label="Phóng to">+</button></span><button id="sachTai" class="chip">Tải bản thảo A5 (PDF)</button><button id="sachIn" class="chip sachchip">Đặt in sách</button><button id="sachQt" class="chip" hidden>⚙️ Quản trị</button><button id="sachLink" class="chip" hidden>🔗 Link xem online</button><button id="sachDong" class="chip">Đóng</button></div><div id="sachXem"></div>
+<div id="sach" class="sachov" hidden><div class="sachbar"><b>📖 Sách cá nhân</b><span id="sachMsg" class="note"></span><span class="sp"></span><span class="zoomc"><button id="zOut" class="chip" aria-label="Thu nhỏ">−</button><button id="zPct" class="chip" title="Về 100%">100%</button><button id="zIn" class="chip" aria-label="Phóng to">+</button></span><button id="sachTai" class="chip" title="Khổ A5, dùng để in sách">Tải PDF A5 (in sách)</button><button id="sachTai4" class="chip" title="Khổ A4, chữ to hơn để đọc">Tải PDF A4 (chữ to)</button><button id="sachIn" class="chip sachchip">Đặt in sách</button><button id="sachQt" class="chip" hidden>⚙️ Quản trị</button><button id="sachLink" class="chip" hidden>🔗 Link xem online</button><button id="sachDong" class="chip">Đóng</button></div><div id="sachXem"></div>
 <div id="qt" class="datin" hidden><div class="dibox"><button id="qtDong" class="didong" aria-label="Đóng">×</button><h2>Quản trị</h2><div id="qtNoi"></div></div></div>
 <div id="chiase" class="datin" hidden><div class="dibox"><button id="csDong" class="didong" aria-label="Đóng">×</button><h2>Link xem sách online</h2><p class="note">Khách mở link chỉ xem được sách: không đổi màu, không tải PDF, không đặt in.</p><label>Kiểu xem cho khách</label><div class="chedo" id="csChe" style="justify-content:flex-start;margin:6px 0 0"><button class="chip" data-c="lat">Lật trang</button><button class="chip" data-c="cuon">Cuộn</button></div><button id="csTao" style="margin-top:12px;width:100%">Tạo link</button><p id="csMsg" class="note"></p><div id="csKq"></div></div></div>
 <div id="datin" class="datin" hidden><div class="dibox"><button id="diDong" class="didong" aria-label="Đóng">×</button><h2>Đặt in sách cá nhân</h2><p class="note" id="diTen"></p>
 <div id="diForm"><label>Người nhận<input id="diNhan" autocomplete="name"></label><label>Số điện thoại<input id="diSdt" inputmode="tel" autocomplete="tel"></label><label>Địa chỉ nhận sách<textarea id="diDc" rows="2" autocomplete="street-address"></textarea></label><label>Số lượng cuốn<input id="diSl" type="number" min="1" value="1"></label><label>Ghi chú<textarea id="diGc" rows="2"></textarea></label><button id="diGui">Gửi đơn</button><div id="diMsg" class="note"></div></div>
 <div id="diKq"></div></div></div></div>
-<script>document.getElementById("sachDong").onclick=()=>BS.dongSach();document.getElementById("sachTai").onclick=()=>BS.taiSach();document.getElementById("sachIn").onclick=moDatIn;document.getElementById("zIn").onclick=()=>BS.zoom(.2);document.getElementById("zOut").onclick=()=>BS.zoom(-.2);document.getElementById("zPct").onclick=()=>BS.zoom(0);document.getElementById("sachQt").onclick=moQT;document.getElementById("qtDong").onclick=()=>{document.getElementById("qt").hidden=true};document.getElementById("sachLink").onclick=moChiaSe;document.getElementById("csDong").onclick=()=>{document.getElementById("chiase").hidden=true};document.getElementById("csTao").onclick=taoLink;document.getElementById("diDong").onclick=()=>{document.getElementById("datin").hidden=true};document.getElementById("diGui").onclick=guiDatIn;</script>
+<script>document.getElementById("sachDong").onclick=()=>BS.dongSach();document.getElementById("sachTai").onclick=()=>BS.taiSach("a5");document.getElementById("sachTai4").onclick=()=>BS.taiSach("a4");document.getElementById("sachIn").onclick=moDatIn;document.getElementById("zIn").onclick=()=>BS.zoom(.2);document.getElementById("zOut").onclick=()=>BS.zoom(-.2);document.getElementById("zPct").onclick=()=>BS.zoom(0);document.getElementById("sachQt").onclick=moQT;document.getElementById("qtDong").onclick=()=>{document.getElementById("qt").hidden=true};document.getElementById("sachLink").onclick=moChiaSe;document.getElementById("csDong").onclick=()=>{document.getElementById("chiase").hidden=true};document.getElementById("csTao").onclick=taoLink;document.getElementById("diDong").onclick=()=>{document.getElementById("datin").hidden=true};document.getElementById("diGui").onclick=guiDatIn;</script>
 </body>
 </html>
