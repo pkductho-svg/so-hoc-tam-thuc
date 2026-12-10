@@ -1034,6 +1034,7 @@ async function moHoSo(part,f){
  const k=hsKey(f);if(info.hs){if(info.hs===k)return true;baoHs(info.hs);return false}
  if(!await hoiGanHs(f))return null;
  const r=await guiMayChu({loai:"ganHoSo",hs:k},part);
+ if(r&&!r.ok&&r.msg=="Yêu cầu không hợp lệ.")return true; // máy chủ chưa cập nhật tính năng này
  if(!r||!r.ok){er((r&&r.msg)||"Chưa xác nhận được, vui lòng thử lại.");return null}
  LIC.setHs(code,r.hs||"",r.tu);if(r.tu||r.hs===k)return true;baoHs(r.hs);return false}
 async function goNam(){
