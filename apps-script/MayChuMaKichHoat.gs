@@ -32,6 +32,14 @@
    Điền vào đây rồi Deploy → Manage deployments → bút chì → New version → Deploy.
    ma: mã ngân hàng theo VietQR, ví dụ VCB, TCB, MB, ACB, BIDV, ICB (VietinBank), VBA (Agribank)...
    Để trống stk thì app vẫn nhận đơn nhưng chưa hiện mã QR. */
+/* ========== CHẾ ĐỘ NỘI DUNG TRẢ PHÍ ==========
+   "mayChu": nội dung nằm trong file NoiDung.gs của dự án này; máy chủ chỉ gửi
+             đúng phần của người đã gắn mã. Không gửi chìa khóa về máy khách.
+   "app":    cách cũ (dự phòng): gửi chìa khóa BOSO_KEY để app tự mở file
+             noi-dung.enc.json. Muốn quay về cách cũ: đổi thành "app", khôi phục
+             file noi-dung.enc.json từ bản lưu "truoc-may-chu" trên GitHub, rồi Deploy. */
+const CHE_DO_NOI_DUNG = "mayChu";
+
 const NGAN_HANG = {
   ma: "",      // mã ngân hàng, ví dụ "VCB"
   tenNH: "",   // tên hiển thị, ví dụ "Vietcombank"
@@ -112,7 +120,8 @@ function doGet(e) {
       const out = { ok: true, perms: perms };
       const hs = String(r[9] || "").trim();
       if (hs === "*" || vaiTro_(code)) out.tu = true; else out.hs = hs;
-      if (/(^|[,;\s|])(all|boso|vip|full|\*)([,;\s|]|$)/i.test(perms))
+      if (CHE_DO_NOI_DUNG !== "app") out.md = "mayChu";
+      else if (/(^|[,;\s|])(all|boso|vip|full|\*)([,;\s|]|$)/i.test(perms))
         out.k = PropertiesService.getScriptProperties().getProperty("BOSO_KEY") || "";
       return tra_(out);
     }
@@ -138,6 +147,10 @@ function doPost(e) {
   let d = {};
   try { d = JSON.parse((e.postData && e.postData.contents) || "{}"); } catch (err) { return tra_({ ok: false, msg: "Dữ liệu không hợp lệ." }); }
   const code = String(d.code || "").trim().toUpperCase(), dev = String(d.dev || "").trim();
+  if (d.loai === "noiDung") {  // chỉ đọc, không cần khóa hàng đợi
+    if (!maHopLe_(code, dev)) return tra_({ ok: false, msg: "Máy này chưa kích hoạt mã hợp lệ." });
+    return tra_(noiDung_(d, code, vaiTro_(code)));
+  }
   const lock = LockService.getScriptLock();
   lock.waitLock(10000);
   try {
@@ -316,4 +329,111 @@ function xemSach_(id) {
   const row = kho.getRange(f.getRow(), 1, 1, kho.getLastColumn()).getValues()[0];
   const data = row.slice(2).filter(String).map(x => String(x).replace(/^~/, "")).join("");
   return { ok: true, ten: String(info[3]), che: String(info[5]) === "Cuộn" ? "cuon" : "lat", z: row[1] === "z", data: data };
+}
+
+/* ---------- 7. NỘI DUNG TRẢ PHÍ TRẢ TỪ MÁY CHỦ ----------
+   Nội dung nằm trong file NoiDung.gs của dự án này (KHÔNG có trên GitHub).
+   Máy chủ tự tính bộ số từ họ tên + ngày sinh, kiểm tra mã đúng người,
+   rồi chỉ gửi về đúng các đoạn luận giải của bộ số đó.
+   Phần tính số dưới đây được chép tự động từ app (index.html), không sửa tay. */
+const BSMC_ = (() => {
+ function isMasterNumber(num){return num===11||num===22||num===33}
+ function reduceNumber(num,keepMaster){if(keepMaster===undefined)keepMaster=true;while(num>9){if(keepMaster&&isMasterNumber(num))return num;let sum=0,temp=num;while(temp>0){sum+=temp%10;temp=Math.floor(temp/10)}num=sum}return num}
+ function removeVietnameseTones(str){str=str.toUpperCase();
+  str=str.replace(/[ÀÁẠẢÃÂẦẤẬẨẪĂẰẮẶẲẴ]/g,"A").replace(/[ÈÉẸẺẼÊỀẾỆỂỄ]/g,"E").replace(/[ÌÍỊỈĨ]/g,"I").replace(/[ÒÓỌỎÕÔỒỐỘỔỖƠỜỚỢỞỠ]/g,"O").replace(/[ÙÚỤỦŨƯỪỨỰỬỮ]/g,"U").replace(/[ỲÝYỶỸ]/g,"Y").replace(/Đ/g,"D");return str}
+ const M={A:1,J:1,S:1,B:2,K:2,T:2,C:3,L:3,U:3,D:4,M:4,V:4,E:5,N:5,W:5,F:6,O:6,X:6,G:7,P:7,Y:7,H:8,Q:8,Z:8,I:9,R:9};
+ function analyzeWord(word){const vowels=[],consonants=[],bv=["A","E","I","O","U"];
+  for(let i=0;i<word.length;i++){const c=word[i];if(bv.includes(c))vowels.push(c);else if(c==="Y"){let o=false;for(let j=0;j<word.length;j++)if(bv.includes(word[j])){o=true;break}if(!o)vowels.push(c);else consonants.push(c)}else if(M[c])consonants.push(c)}
+  return{vowels,consonants}}
+ const KMN=[13,14,16,19];
+ // Trả về số Bài Học (13/14/16/19) nếu tổng thô đi qua nó trước khi rút gọn
+ function quaBaiHoc(raw){let n=raw;while(n>9){if(KMN.includes(n))return n;if(isMasterNumber(n))return 0;let s=0;while(n>0){s+=n%10;n=Math.floor(n/10)}n=s}return 0}
+ function calc(fullName,dayRaw,monthRaw,yearRaw){
+  const dBasic=reduceNumber(dayRaw,false),mBasic=reduceNumber(monthRaw,false),yBasic=reduceNumber(yearRaw,false);
+  const ddRaw=reduceNumber(dayRaw,true)+reduceNumber(monthRaw,true)+reduceNumber(yearRaw,true);
+  const duongDoi=reduceNumber(ddRaw,true);
+  const words=removeVietnameseTones(fullName).trim().split(/\s+/);
+  const wv=[],vw=[],cs=[],first=[],present={},counts={};let maxCount=0;
+  words.forEach(word=>{if(word.length>0&&M[word[0]])first.push(M[word[0]]);
+   const a=analyzeWord(word);let s=0;
+   for(const ch of word){const n=M[ch];if(n){s+=n;present[n]=true;counts[n]=(counts[n]||0)+1;if(counts[n]>maxCount)maxCount=counts[n]}}
+   wv.push(reduceNumber(s,true));a.vowels.forEach(v=>vw.push(M[v]));a.consonants.forEach(c=>cs.push(M[c]))});
+  const sum=a=>a.reduce((x,y)=>x+y,0);
+  const suMenh=reduceNumber(sum(wv),true);
+  const lkDDSM=Math.abs(reduceNumber(duongDoi,false)-reduceNumber(suMenh,false));
+  const truongThanh=reduceNumber(duongDoi+suMenh,true);
+  const linhHon=reduceNumber(sum(vw),true),nhanCach=reduceNumber(sum(cs),true);
+  const lkLHNC=Math.abs(reduceNumber(linhHon,false)-reduceNumber(nhanCach,false));
+  const canBang=reduceNumber(sum(first),false);
+  const ten=words[words.length-1]||"";let ts=0;for(const ch of ten)ts+=M[ch]||0;
+  const tuDuyLyTri=reduceNumber(reduceNumber(ts,true)+dBasic,true);
+  const tdRaw=reduceNumber(dayRaw,true)+reduceNumber(monthRaw,true),thaiDo=reduceNumber(tdRaw,true);
+  const theHe=reduceNumber(yearRaw,true);
+  const thieu=[];for(let i=1;i<=9;i++)if(!present[i])thieu.push(i);
+  const damMe=[];if(maxCount>1)for(const k in counts)if(counts[k]===maxCount)damMe.push(+k);
+  const hn=Utilities.formatDate(new Date(),"Asia/Ho_Chi_Minh","yyyy-M-d").split("-").map(Number),cy=hn[0],cm=hn[1],cd=hn[2];
+  const namCN=reduceNumber(dBasic+mBasic+reduceNumber(cy,false),false),thangCN=reduceNumber(namCN+cm,false),ngayCN=reduceNumber(thangCN+cd,false);
+  const c1=reduceNumber(dBasic+mBasic,true),c2=reduceNumber(dBasic+yBasic,true),c3=reduceNumber(c1+c2,true),c4=reduceNumber(mBasic+yBasic,true);
+  const t1=36-reduceNumber(duongDoi,false);
+  const tt1=Math.abs(dBasic-mBasic),tt2=Math.abs(dBasic-yBasic),tt3=Math.abs(tt1-tt2),tt4=Math.abs(mBasic-yBasic);
+  // Bài Học (Nợ Nghiệp)
+  const kd={};
+  const ddK=quaBaiHoc(ddRaw);if(ddK)kd.duongDoi=ddK;
+  const smK=quaBaiHoc(sum(wv));if(smK)kd.suMenh=smK;
+  const lhK=quaBaiHoc(sum(vw));if(lhK)kd.linhHon=lhK;
+  const ncK=quaBaiHoc(sum(cs));if(ncK)kd.nhanCach=ncK;
+  const tdK=quaBaiHoc(tdRaw);if(tdK)kd.thaiDo=tdK;
+  if(KMN.includes(dayRaw))kd.ngaySinh=dayRaw;
+  if(truongThanh===7){const t=duongDoi+suMenh;if([16,25,34,43].includes(t))kd.truongThanh=16;else if(KMN.includes(t))kd.truongThanh=t}
+  else{const t=quaBaiHoc(duongDoi+suMenh);if(t)kd.truongThanh=t}
+  return{duongDoi,suMenh,lkDDSM,truongThanh,linhHon,nhanCach,lkLHNC,canBang,tuDuyLyTri,thaiDo,theHe,ngaySinh:reduceNumber(dayRaw,true),
+   tiemThuc:9-thieu.length,damMe,thieu,namCN,thangCN,ngayCN,chang:[c1,c2,c3,c4],thachThuc:[tt1,tt2,tt3,tt4],kd,
+   tuoi:[t1,t1+9,t1+18,t1+27],ngayTra:`${cd}/${cm}/${cy}`,day:dayRaw};
+ }
+ return { calc: calc, reduceNumber: reduceNumber };
+})();
+function hsKeyMC_(ten, d, m, y) {
+  const t = String(ten).replace(/Đ/g, "D").replace(/đ/g, "d").normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toUpperCase()
+    .replace(/[^A-Z ]/g, "").replace(/\s+/g, " ").trim();
+  const p = n => String(n).padStart(2, "0");
+  return t + "|" + p(d) + "/" + p(m) + "/" + y;
+}
+function catNoiDung_(R) {
+  const ND = NOI_DUNG_TRA_PHI, red = n => BSMC_.reduceNumber(Math.abs(n), false), out = {};
+  const ds = v => (Array.isArray(v) ? v : [v]).filter(x => typeof x === "number");
+  const them = (k, vals) => {
+    if (!ND[k]) return;
+    out[k] = out[k] || {};
+    vals.forEach(v => { [v, red(v)].forEach(x => { const s = String(x); if (ND[k][s]) out[k][s] = ND[k][s]; }); });
+  };
+  Object.keys(ND).forEach(k => { if (k !== "_luan" && R[k] !== undefined) them(k, ds(R[k])); });
+  them("baiHoc", Object.keys(R.kd).map(k => R.kd[k]));
+  const L = ND._luan || {}, lo = {};
+  const nguon = { dd: "duongDoi", les: "duongDoi", sm: "suMenh", tt: "truongThanh", lh: "linhHon", nc: "nhanCach", td: "thaiDo", nha: "lkDDSM", ngoai: "lkLHNC", thieuMT: "thieu", thieuCT: "thieu" };
+  const tatCa = [];
+  Object.keys(R).forEach(k => { if (["kd", "tuoi", "ngayTra", "day"].indexOf(k) < 0) ds(R[k]).forEach(x => tatCa.push(x)); });
+  Object.keys(R.kd).forEach(k => tatCa.push(R.kd[k]));
+  Object.keys(L).forEach(dk => {
+    const vals = dk === "kw" ? tatCa : nguon[dk] ? ds(R[nguon[dk]]) : [];
+    lo[dk] = {};
+    vals.forEach(v => { [v, red(v)].forEach(x => { const s = String(x); if (L[dk][s] !== undefined) lo[dk][s] = L[dk][s]; }); });
+  });
+  out._luan = lo;
+  return out;
+}
+function noiDung_(d, code, v) {
+  if (CHE_DO_NOI_DUNG !== "mayChu") return { ok: false, msg: "Máy chủ đang ở chế độ nội dung trong app." };
+  if (typeof NOI_DUNG_TRA_PHI === "undefined") return { ok: false, msg: "Máy chủ chưa có file nội dung (NoiDung.gs)." };
+  const r = dongMa_(code);
+  if (!r) return { ok: false, msg: "Mã không hợp lệ." };
+  const row = bang_().getRange(r, 1, 1, 10).getValues()[0];
+  if (!/(^|[,;\s|])(all|boso|vip|full|\*)([,;\s|]|$)/i.test(String(row[1] || "all"))) return { ok: false, msg: "Mã chưa bao gồm phần Bộ số cá nhân." };
+  const ten = String(d.ten || "").slice(0, 120), ng = Number(d.d), th = Number(d.m), nam = Number(d.y);
+  if (!ten.trim() || !(ng >= 1 && ng <= 31) || !(th >= 1 && th <= 12) || !(nam >= 1900 && nam <= 2100)) return { ok: false, msg: "Họ tên hoặc ngày sinh chưa hợp lệ." };
+  const gan = String(row[9] || "").trim(), hs = hsKeyMC_(ten, ng, th, nam);
+  if (!v && gan !== "*") {
+    if (!gan) return { ok: false, msg: "Mã chưa được xác nhận cho người dùng nào." };
+    if (gan !== hs) return { ok: false, khac: true, hs: gan, msg: "Mã kích hoạt này dành riêng cho người khác." };
+  }
+  return { ok: true, nd: catNoiDung_(BSMC_.calc(ten, ng, th, nam)) };
 }

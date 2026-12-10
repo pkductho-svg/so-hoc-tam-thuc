@@ -685,12 +685,24 @@ const BS=(()=>{
  const full=()=>can("boso")&&MO;
  const mo=k=>FREE.includes(k)||full();
  // ---- Nội dung: phần miễn phí (noi-dung-mien-phi.js) + phần mã hóa (noi-dung.enc.json) ----
- let PAID=null,LOADING=null;
+ // Chế độ máy chủ: mỗi lần chỉ nhận đúng phần nội dung của người đang xem (PAID_HS = hồ sơ của phần đó)
+ let PAID=null,LOADING=null,PAID_HS="",LOI_ND="";
+ const hsArgs=()=>ARGS?hsKey({n:ARGS[0],d:ARGS[1],m:ARGS[2],y:ARGS[3]}):"";
+ const coTheNap=()=>!!(LIC.key()||(LIC.on&&LIC.has("boso")));
  function napNoiDung(){
-  if(PAID)return Promise.resolve(PAID);const k=LIC.key();if(!k||!window.crypto||!crypto.subtle)return Promise.resolve(null);
+  if(PAID&&(PAID_HS=="*"||PAID_HS==hsArgs()))return Promise.resolve(PAID);
+  const k=LIC.key();
+  if(!k){if(!LIC.on||!LIC.has("boso")||!ARGS)return Promise.resolve(null);
+   const hs=hsArgs();if(LOADING&&LOADING.hs===hs)return LOADING;
+   const pr=(async()=>{const r=await guiMayChu({loai:"noiDung",ten:ARGS[0],d:ARGS[1],m:ARGS[2],y:ARGS[3]},"boso");
+    if(LOADING!==pr)return null;LOADING=null;
+    if(!r||!r.ok||!r.nd){LOI_ND=(r&&r.msg)||"Không tải được nội dung. Vui lòng kiểm tra mạng rồi thử lại.";if(r&&r.khac&&r.hs)baoHs(r.hs);return null}
+    LOI_ND="";PAID=r.nd;PAID_HS=hs;return PAID})();
+   pr.hs=hs;LOADING=pr;return pr}
+  if(!window.crypto||!crypto.subtle)return Promise.resolve(null);
   if(!LOADING)LOADING=(async()=>{const r=await fetch("noi-dung.enc.json?v="+(window.ND_FREE&&ND_FREE.phienBan||1),{cache:"no-store"});if(!r.ok)throw new Error("tải");const o=await r.json();
    const b=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));const key=await crypto.subtle.importKey("raw",b(k),"AES-GCM",false,["decrypt"]);
-   const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b(o.i)},key,b(o.c));PAID=JSON.parse(new TextDecoder().decode(pt));return PAID})().catch(e=>{console.error(e);LOADING=null;return null});
+   const pt=await crypto.subtle.decrypt({name:"AES-GCM",iv:b(o.i)},key,b(o.c));PAID=JSON.parse(new TextDecoder().decode(pt));PAID_HS="*";return PAID})().catch(e=>{console.error(e);LOADING=null;return null});
   return LOADING}
  function gioiThieu(k){const c=((window.ND_FREE||{}).chiSo||{})[k];return c||{ten:TEN[k],phu:"",gioiThieu:""}}
  // Tra cứu: nội dung tự điền trong du-lieu-bo-so.js (nếu có) → nội dung sách
@@ -807,6 +819,7 @@ const BS=(()=>{
  const thanBai=t=>t?(t.cut&&!full()?`<div class="cut">${t.html}</div><div class="more">🔒 Phần còn lại của luận giải (khoảng 30%) dành cho người đã kích hoạt Bộ số cá nhân. Nhập mã ở khung "Bạn đang xem bản miễn phí" hoặc liên hệ để được mở khóa.</div>`:t.html):"";
  function render(name,d,m,y){
   ARGS=[name,d,m,y];R=calc(name,d,m,y);NAME=name.toUpperCase();
+  if(PAID&&PAID_HS!="*"&&PAID_HS!=hsArgs()){PAID=null;PAID_HS=""}LOI_ND="";
   const F=full(),age=i=>i==0?`0–${R.tuoi[0]}t`:i==3?`${R.tuoi[2]+1}t+`:`${R.tuoi[i-1]+1}–${R.tuoi[i]}t`;
   const rows=[0,1,2,3].map(i=>`<tr><td><b>C${i+1}</b> (${age(i)})</td><td class="tcl" data-k="chang" data-v="${F?R.chang[i]:""}">${F?R.chang[i]:"🔒"}</td><td class="tcl kd" data-k="thachThuc" data-v="${F?R.thachThuc[i]:""}">${F?R.thachThuc[i]:"🔒"}</td></tr>`).join("");
   const bh=Object.keys(R.kd).map(k=>`${R.kd[k]}/${reduceNumber(R.kd[k],false)} ở ${TEN[k]}`);
@@ -856,7 +869,7 @@ ${lk.length?`<div class="sec det"><h2>Luận giải liên kết các số</h2>${
   const sb=$("sachB");if(sb)sb.onclick=()=>moSach();
   $("allB").onclick=()=>{const ds=$("outB").querySelectorAll("details.cs"),op=![...ds].every(x=>x.open);ds.forEach(x=>x.open=op);$("allB").textContent=op?"Thu gọn luận giải":"Mở tất cả luận giải"};
   const fb=$("frok");if(fb){const tryF=async()=>{const c=$("frcode").value.trim(),m=t=>{$("frmsg").textContent=t};if(!c)return m("Vui lòng nhập mã.");m("Đang kiểm tra...");const r=await LIC.add(c);if(!r.ok)return m(r.msg);refreshTabs();if(!can("boso"))return m("Mã hợp lệ nhưng chưa bao gồm phần Bộ số cá nhân.");m("");goBo()};fb.onclick=tryF;$("frcode").addEventListener("keydown",e=>{if(e.key=="Enter")tryF()})}
-  if(F&&!PAID&&LIC.key())napNoiDung().then(p=>{if(p&&ARGS)render(...ARGS)});
+  if(F&&!PAID&&coTheNap()){const a0=ARGS;napNoiDung().then(p=>{if(ARGS!==a0)return;if(p)render(...ARGS);else if(LOI_ND)document.querySelectorAll("#outB .luan .note").forEach(e=>e.textContent=LOI_ND)})}
  }
  function popup(k,v){
   if(!mo(k)||v===""){$("ovl").textContent=TEN[k]||"";$("ovn").textContent="🔒";$("ovd").innerHTML=`<p>Phần này dành cho người đã kích hoạt Bộ số cá nhân. Hãy nhập mã kích hoạt hoặc liên hệ để được mở khóa.</p>`;$("ov").classList.add("on");return}
@@ -866,7 +879,7 @@ ${lk.length?`<div class="sec det"><h2>Luận giải liên kết các số</h2>${
    h+=t?thanBai(t):`<p class="note">${full()&&!PAID?"Đang tải nội dung…":"Nội dung đang được cập nhật."}</p>`});
   if(k==="lkDDSM")h=`<div class="tgn">${noteDDSM(v)}</div>`+h;if(k==="lkLHNC")h=`<div class="tgn">${noteLHNC(v)}</div>`+h;if(k==="truongThanh"&&R&&R.kd.truongThanh)h=`<div class="tgn"><b>Trưởng Thành của bạn mang Bài Học ${R.kd.truongThanh}/${reduceNumber(R.kd.truongThanh,false)}:</b> giai đoạn trưởng thành mang thêm một vòng lặp cũ cần hoàn tất.</div>`+h;
   $("ovl").textContent=(TEN[k]||"")+(tt?" · "+tt:"");$("ovn").textContent=vs.length>1?vs.join(", "):hienThi(k,v);$("ovd").innerHTML=h;$("ovd").scrollTop=0;$("ov").classList.add("on");
-  if(full()&&!PAID&&LIC.key())napNoiDung().then(p=>{if(p&&$("ov").classList.contains("on"))popup(k,v)})}
+  if(full()&&!PAID&&coTheNap())napNoiDung().then(p=>{if(p&&$("ov").classList.contains("on"))popup(k,v)})}
 // ===== SÁCH CÁ NHÂN: bìa, mục lục theo tuổi, bản thảo A5 =====
 const A5={W:520,HP:737,PT:40,PB:46,PI:46,PO:30,kho:"a5",sach:true,scale:2.4,ep:".chuong,.tg,.sec.bo,.dv.dau1"};
 let SACH=null,MAU=(()=>{try{return localStorage.getItem("mau_sach")||"hatha"}catch(e){return "hatha"}})();
@@ -1201,12 +1214,12 @@ const LIC=(()=>{
   return norm(window.DEFAULT_PERMS||ALL)}
  async function check(code){
   try{const r=await fetch(U+"?code="+encodeURIComponent(code)+"&dev="+encodeURIComponent(dev),{cache:"no-store"}),j=await r.json();
-   if(j.ok)return{ok:true,p:permsFrom(code,j),k:j.k||"",hs:j.hs||"",tu:!!j.tu};return{ok:false,msg:j.msg||"Mã không hợp lệ."}}
+   if(j.ok)return{ok:true,p:permsFrom(code,j),k:j.k||"",md:j.md||"",hs:j.hs||"",tu:!!j.tu};return{ok:false,msg:j.msg||"Mã không hợp lệ."}}
   catch(e){return{ok:false,net:true,msg:"Không kết nối được máy chủ. Vui lòng kiểm tra mạng rồi thử lại."}}}
  async function add(code){const r=await check(code);if(r.ok){codes[code]={p:r.p,k:r.k,hs:r.hs,tu:r.tu,ts:Date.now()};save();recompute()}return r}
  async function revalidate(){
   for(const c of Object.keys(codes)){const r=await check(c);
-   if(r.ok)codes[c]={p:r.p,k:r.k||codes[c].k||"",hs:r.hs,tu:r.tu,ts:Date.now()};
+   if(r.ok)codes[c]={p:r.p,k:r.k||(r.md?"":codes[c].k)||"",hs:r.hs,tu:r.tu,ts:Date.now()};
    else if(r.net){if(Date.now()-(codes[c].ts||0)<7*864e5){if(!codes[c].p)codes[c].p=permsFrom(c,{})}else delete codes[c]}
    else delete codes[c]}
   save();recompute()}
