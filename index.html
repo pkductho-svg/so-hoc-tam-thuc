@@ -554,7 +554,7 @@ const BS=(()=>{
   let gg=GG[g1+g2];
   if(!gg)gg=(g1==="T"||g2==="T")?"Năng lượng tự do nổi bật trong bộ số của bạn: bạn linh hoạt, thích nghi nhanh, nhưng cần một vài mỏ neo để không bị cuốn theo mọi thay đổi.":"Hai tam giác của bạn đan nhiều màu năng lượng: bạn linh hoạt ở nhiều vai, nhưng cũng dễ thấy mình giằng co giữa các nhu cầu khác nhau.";
   const core=[dd,sm,tt,lh,nc,th].map(b),cf=[[2,7,"cảm xúc và lý trí: trái tim muốn gần gũi nhưng đầu óc muốn phân tích, rút lui"],[5,4,"mong muốn và khuôn khổ: muốn tự do nhưng kỷ luật lại giữ chân"],[5,8,"tự do và trách nhiệm: muốn thoát ra nhưng gánh nặng công việc, tài chính níu lại"],[5,6,"tự do và gắn kết: muốn đi nhưng gia đình, tình cảm kéo về"],[9,8,"lý tưởng và vật chất: tầm nhìn rộng nhưng vướng vào những cấu trúc thực tế"]].filter(c=>core.includes(c[0])&&core.includes(c[1]));
-  h+=p([gg])+(cf.length?`<p>Những giằng co bạn có thể nhận ra trong mình:</p><ul>${cf.map(c=>"<li>"+c[2].replace(/^([^:]+):/,"<b>$1:</b>")+".</li>").join("")}</ul>`:"");
+  h+=p([gg])+(cf.length?`<p>Những giằng co bạn có thể nhận ra trong mình:</p><ul>${cf.map(c=>"<li>"+c[2].replace(/^([^:]+):/,(_,t)=>"<b>"+t.charAt(0).toUpperCase()+t.slice(1)+":</b>")+".</li>").join("")}</ul>`:"");
   h+=`<div class="tgn">`+p([`<b>Dùng năng lượng đúng chỗ.</b> Tinh thần “${c1||"của tam giác vàng"}” là năng lượng để bạn dùng ngoài đời: trong công việc, xã hội và cách đối nhân xử thế. Nếu đem nó về nhà, ${D.nha[l1]}.`,
    `Ngược lại, tinh thần “${c2||"của tam giác tâm"}” là năng lượng dành cho gia đình và người thân. Nếu đem nó vào công việc, ${D.ngoai[l2]}, và những mối quan hệ thân thiết dễ trở thành nơi bạn gặp thử thách.`,
    `Nhận ra mình đang dùng năng lượng nào, ở đâu, chính là một bài kiểm tra trên hành trình chuyển hóa của bạn.`])+`</div>`;
@@ -758,7 +758,7 @@ document.body.appendChild(hold);
   const h=cao(u),con=HC-root.offsetHeight;
   // khối ngắn được xếp chung trang nếu còn đủ chỗ; khối không vừa chỗ còn lại thì sang trang mới
   // khối ngắn (hoặc cặp Chặng – Thách Thức) không vừa chỗ còn lại thì sang trang mới; khối dài được nối tiếp nếu còn từ 30% trang
-  if(has&&(u.matches(".tg.gold,.sec.bo")||(h>con&&(h<=HC*0.5||u.matches(".cap")||con<HC*0.3))))brk();
+  if(has&&(u.matches(".tg,.sec.bo")||(h>con&&(h<=HC*0.5||con<HC*0.3))))brk();
   place(u)}
  meo.remove();hold.appendChild(kho);
  pages.forEach((pg,i)=>{const f=document.createElement("div");f.style.cssText="position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:10.5px;color:#8b7fb0;letter-spacing:.3px";f.textContent="Số Học Tâm Thức · Hatha Insight · "+(i+1);pg.appendChild(f)});
