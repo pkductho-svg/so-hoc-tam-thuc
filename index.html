@@ -192,6 +192,15 @@ details.gt{background:var(--hl);border-radius:8px;padding:6px 10px;margin:4px 0 
 .pdfroot .tl.cap1{font-weight:800;color:#4c1d95;margin-top:8px;font-size:12.5px}.pdfroot .tl.nhom1{font-weight:700;color:#6b21a8;padding-left:6px;margin-top:4px;text-transform:uppercase;font-size:11px}
 .pdfroot .tl:not(.cap1):not(.nhom1){padding-left:14px}.pdfroot .tl.now{background:#fef3c7;border-radius:4px;font-weight:700;padding:2px 4px 2px 14px}
 .pdfroot .chuong{text-align:center;margin:6px 0 14px;padding:12px 0;border-top:2px solid #d4a017;border-bottom:2px solid #d4a017}.pdfroot .chuong .cso{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#b45309;font-weight:700}.pdfroot .chuong .cten{font-size:20px;font-weight:800;color:#4c1d95;margin-top:4px}
+
+.datin{position:absolute;inset:0;background:rgba(30,16,60,.45);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 12px;z-index:2}.datin[hidden]{display:none!important}
+.dibox{background:#fff;border-radius:14px;max-width:440px;width:100%;padding:18px 18px 16px;position:relative;box-shadow:0 10px 40px rgba(0,0,0,.25)}.dibox h2{margin:0 0 4px;color:#4c1d95;font-size:18px}
+.dibox label{display:block;font-size:13px;color:#4c1d95;font-weight:600;margin:10px 0 0}.dibox input,.dibox textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;padding:8px 10px;border:1px solid #d8ccf6;border-radius:8px}
+.dibox #diGui{margin-top:14px;width:100%}.didong{position:absolute;right:10px;top:8px;border:0;background:none;font-size:24px;color:#6b21a8;cursor:pointer;width:auto!important;padding:0 6px!important}
+.dibox .qr{display:block;width:240px;max-width:100%;margin:10px auto}.dibox h3{color:#15803d;margin:4px 0}
+.dongy{position:fixed;left:12px;right:12px;bottom:12px;z-index:9000;max-width:560px;margin:0 auto;background:#fff;border:1px solid #c4b5fd;border-radius:12px;padding:12px 14px;box-shadow:0 8px 30px rgba(46,16,101,.25);font-size:13.5px}.dongy p{margin:0 0 8px}
+.chedo{display:flex;gap:8px;justify-content:center;margin:0 0 14px}.chedo .chip.on{background:#4c1d95;color:#fff}
+.latwrap{display:flex;justify-content:center;width:100%}.latpg{background:#fff;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.15)}.latnav{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px;color:#4c1d95;font-weight:600}
 </style>
 </head>
 <body>
@@ -438,6 +447,45 @@ function loadRef(){const box=$("refbox");if(!box)return;const put=t=>{$("refmsg"
 
 const present3=p=>p.has(3);
 
+
+/* ===== GỬI DỮ LIỆU LÊN MÁY CHỦ (đơn in sách, lịch sử tra cứu) ===== */
+async function guiMayChu(o,phan){
+ if(!window.LIC_URL)return{ok:false,msg:"Chưa cấu hình máy chủ."};
+ o.code=LIC.ma(phan||"boso");o.dev=LIC.dev();
+ if(!o.code)return{ok:false,msg:"Máy này chưa kích hoạt mã."};
+ try{const r=await fetch(window.LIC_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(o)});return await r.json()}
+ catch(e){return{ok:false,msg:"Không kết nối được máy chủ. Vui lòng thử lại."}}}
+const DA_GHI={};
+function ghiLichSu(phan,ten,ns){
+ let dy=null;try{dy=localStorage.getItem("dong_y_luu")}catch(e){}
+ if(dy==="0")return;
+ if(dy!=="1"){hoiDongY(()=>ghiLichSu(phan,ten,ns));return}
+ const k=phan+"|"+ten+"|"+ns;if(DA_GHI[k])return;DA_GHI[k]=1;
+ guiMayChu({loai:"lichSu",phan,ten,ns},phan)}
+function hoiDongY(sau){
+ if(document.getElementById("dongy"))return;
+ const b=document.createElement("div");b.id="dongy";b.className="dongy noprint";
+ b.innerHTML='<p>Hatha Insight xin phép lưu <b>họ tên và ngày sinh</b> bạn tra cứu, để có thể chăm sóc và tư vấn cho bạn tốt hơn. Thông tin chỉ dùng nội bộ, không chia sẻ cho bên khác.</p><div><button id="dyOk" class="chip">Đồng ý</button> <button id="dyNo" class="chip">Không, cảm ơn</button></div>';
+ document.body.appendChild(b);
+ const xong=v=>{try{localStorage.setItem("dong_y_luu",v)}catch(e){}b.remove();if(v==="1")sau()};
+ document.getElementById("dyOk").onclick=()=>xong("1");document.getElementById("dyNo").onclick=()=>xong("0")}
+/* ===== ĐẶT IN SÁCH ===== */
+function moDatIn(){
+ const R=BS.last,a=BS.args;if(!R||!a)return;
+ const f=document.getElementById("datin");f.hidden=false;
+ document.getElementById("diKq").innerHTML="";document.getElementById("diForm").hidden=false;
+ document.getElementById("diTen").textContent=a[0].toUpperCase()+" · sinh "+a[1]+"/"+a[2]+"/"+a[3]}
+async function guiDatIn(){
+ const v=id=>document.getElementById(id).value.trim(),msg=document.getElementById("diMsg"),a=BS.args;
+ if(!v("diNhan")||!v("diSdt")||!v("diDc"))return msg.textContent="Vui lòng điền đủ người nhận, số điện thoại và địa chỉ.";
+ msg.textContent="Đang gửi đơn...";
+ const r=await guiMayChu({loai:"datIn",ten:a[0],ns:a[1]+"/"+a[2]+"/"+a[3],nguoiNhan:v("diNhan"),sdt:v("diSdt"),diaChi:v("diDc"),soLuong:v("diSl")||1,ghiChu:v("diGc")},"boso");
+ if(!r.ok)return msg.textContent=r.msg||"Chưa gửi được đơn, vui lòng thử lại.";
+ msg.textContent="";document.getElementById("diForm").hidden=true;
+ const nh=(window.APP&&APP.nganHang)||{},nd="IN SACH "+r.ma;
+ const qr=nh.ma&&nh.stk?`<img class="qr" alt="Mã QR chuyển khoản" src="https://img.vietqr.io/image/${encodeURIComponent(nh.ma)}-${encodeURIComponent(nh.stk)}-compact2.png?addInfo=${encodeURIComponent(nd)}&accountName=${encodeURIComponent(nh.chuTk||"")}"><p class="note">${esc2(nh.tenNH||nh.ma)} · ${esc2(nh.stk)} · ${esc2(nh.chuTk||"")}</p>`:"";
+ document.getElementById("diKq").innerHTML=`<h3>Đã nhận đơn ${esc2(r.ma)}</h3><p>Cảm ơn bạn! Hatha Insight sẽ liên hệ qua số điện thoại bạn để lại để xác nhận đơn và báo giá in sách.</p>${qr?`<p>Khi đã thống nhất, bạn có thể chuyển khoản bằng mã QR dưới đây. Nội dung chuyển khoản đã ghi sẵn: <b>${esc2(nd)}</b>. Số tiền bạn nhập theo báo giá đã nhận.</p>${qr}`:""}<p class="note">${(window.APP&&APP.sdt)?"Cần hỗ trợ ngay: "+esc2(APP.sdt):""}</p>`}
+const esc2=t=>String(t==null?"":t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 /* ===== THÔNG TIN THƯƠNG HIỆU LẤY TỪ config.js (window.APP) ===== */
 (function(){const A=window.APP||{},set=(id,v)=>{const e=document.getElementById(id);if(e&&v!=null&&v!=="")e.textContent=v};
  set("appTen",A.ten);set("appSlogan",A.slogan);set("appSdt",A.sdt);
@@ -678,6 +726,7 @@ ${F&&bh.length?`<p class="note" style="margin-top:6px"><b>Bài Học (Nợ Nghi�
 ${lk.length?`<div class="sec det"><h2>Luận giải liên kết các số</h2>${lk.map(x=>`${x.ten?`<h3>${esc(x.ten)}</h3>`:""}<p>${esc(x.nd).replace(/\n/g,"<br>")}</p>`).join("")}</div>`:""}
 <div class="thanks">${window.LOI_CAM_ON||"Cảm ơn bạn đã tin tưởng, để luận giải tốt nhất hãy liên hệ tôi nhé ❤️"}</div>`;
   $("outB").style.display="block";
+  if(LIC.count())ghiLichSu("Bộ số",name,d+"/"+m+"/"+y);
   $("prtB").onclick=()=>savePdf($("outB"),"Bo-so-"+slug(NAME),$("pmsgB"));
   const sb=$("sachB");if(sb)sb.onclick=()=>moSach();
   $("allB").onclick=()=>{const ds=$("outB").querySelectorAll("details.cs"),op=![...ds].every(x=>x.open);ds.forEach(x=>x.open=op);$("allB").textContent=op?"Thu gọn luận giải":"Mở tất cả luận giải"};
@@ -744,17 +793,35 @@ async function taoSach(say){
  all.forEach(p=>hold.appendChild(p));
  chanTrang(all,1,i=>i==0||i==1||i==all.length-1);
  return {pages:all,hold,ten}}
+let CHE="lat";
+function napLat(){return window.St?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="page-flip.browser.js";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
+async function hienSach(xem){
+ xem.innerHTML="";const bar=document.createElement("div");bar.className="chedo";bar.innerHTML=`<button class="chip ${CHE=="lat"?"on":""}" data-c="lat">Lật trang</button><button class="chip ${CHE=="cuon"?"on":""}" data-c="cuon">Xem dạng cuộn</button>`;xem.appendChild(bar);
+ bar.querySelectorAll("button").forEach(b=>b.onclick=()=>{CHE=b.dataset.c;hienSach(xem)});
+ const sizeOf=mx=>{const w=Math.max(200,Math.min(mx,A5.W));return{w,h:Math.round(A5.HP*w/A5.W),k:w/A5.W}};
+ const tr=(p,k)=>{const c=p.cloneNode(true);c.style.transform=`scale(${k})`;c.style.transformOrigin="0 0";return c};
+ if(CHE=="lat"){
+  try{await napLat()}catch(e){CHE="cuon";return hienSach(xem)}
+  const doi=xem.clientWidth>=760,{w,h,k}=sizeOf(doi?Math.floor((xem.clientWidth-40)/2):xem.clientWidth-24);
+  const host=document.createElement("div");host.className="latwrap";xem.appendChild(host);const el=document.createElement("div");host.appendChild(el);
+  const nodes=SACH.pages.map(p=>{const d=document.createElement("div");d.className="latpg";d.style.width=w+"px";d.style.height=h+"px";d.appendChild(tr(p,k));el.appendChild(d);return d});
+  const pf=new St.PageFlip(el,{width:w,height:h,size:"fixed",showCover:true,usePortrait:!doi,maxShadowOpacity:.4,mobileScrollSupport:false,drawShadow:true,flippingTime:700});
+  pf.loadFromHTML(nodes);
+  const nav=document.createElement("div");nav.className="latnav";nav.innerHTML=`<button class="chip">‹ Trang trước</button><span></span><button class="chip">Trang sau ›</button>`;xem.appendChild(nav);
+  const sp=nav.querySelector("span"),cap=()=>{sp.textContent=(pf.getCurrentPageIndex()+1)+" / "+pf.getPageCount()};cap();pf.on("flip",cap);
+  nav.children[0].onclick=()=>pf.flipPrev();nav.children[2].onclick=()=>pf.flipNext();return}
+ const bia=SACH.pages[0].cloneNode(true);const b3=document.createElement("div");b3.className="bia3d";b3.appendChild(bia);
+ const wrap=document.createElement("div");wrap.className="bia3dw";wrap.appendChild(b3);xem.appendChild(wrap);
+ const ds=document.createElement("div");ds.className="dstrang";xem.appendChild(ds);
+ const {w,h,k}=sizeOf(xem.clientWidth-24);
+ SACH.pages.forEach(p=>{const f=document.createElement("div");f.className="ktr";f.style.width=w+"px";f.style.height=h+"px";f.appendChild(tr(p,k));ds.appendChild(f)})}
 async function moSach(){
  const ov=$("sach"),xem=$("sachXem"),say=t=>{$("sachMsg").textContent=t};
  ov.hidden=false;document.body.style.overflow="hidden";xem.innerHTML="";say("Đang chuẩn bị sách...");
  if(SACH){SACH.hold.remove();SACH=null}
  try{
   SACH=await taoSach(say);
-  const bia=SACH.pages[0].cloneNode(true);const b3=document.createElement("div");b3.className="bia3d";b3.appendChild(bia);
-  const wrap=document.createElement("div");wrap.className="bia3dw";wrap.appendChild(b3);xem.appendChild(wrap);
-  const ds=document.createElement("div");ds.className="dstrang";xem.appendChild(ds);
-  const w=Math.min(xem.clientWidth-24,520),k=w/A5.W;
-  SACH.pages.forEach(p=>{const f=document.createElement("div");f.className="ktr";f.style.width=w+"px";f.style.height=(A5.HP*k)+"px";const c=p.cloneNode(true);c.style.transform=`scale(${k})`;c.style.transformOrigin="0 0";f.appendChild(c);ds.appendChild(f)});
+  await hienSach(xem);
   say(SACH.pages.length+" trang khổ A5");
  }catch(e){console.error(e);say("Chưa tạo được sách: "+(e.message||"lỗi"))}
 }
@@ -782,6 +849,7 @@ function render(D,Y){
  $("out").querySelectorAll(".chip[data-y]").forEach(b=>b.onclick=()=>{$("v").value=b.dataset.y;goNam()});
  if(A)loadRef();
  $("prt").onclick=()=>savePdf($("out"),"Luan-giai-"+slug(D.name)+"-"+Y,$("pmsg2"));
+ if(LIC.count()&&!A)ghiLichSu("Năm cá nhân "+Y,D.name,D.d+"/"+D.m+"/"+D.y);
 }
 /* =====================================================================
    DÙNG CHUNG: form, tab, PDF
@@ -966,7 +1034,8 @@ const LIC=(()=>{
   save();recompute()}
  if(!on)ALL.forEach(x=>perms.add(x));else recompute();
  const key=()=>{for(const c of Object.values(codes))if(c.k&&(c.p||[]).includes("boso"))return c.k;for(const c of Object.values(codes))if(c.k)return c.k;return""};
- return{on,add,revalidate,key,has:p=>perms.has(p),count:()=>Object.keys(codes).length}
+ const ma=p=>{const ks=Object.keys(codes);return ks.find(c=>(codes[c].p||[]).includes(p))||ks[0]||""};
+ return{on,add,revalidate,key,ma,dev:()=>dev,has:p=>perms.has(p),count:()=>Object.keys(codes).length}
 })();
 (async function(){
  const g=$("gate"),msg=t=>{$("gmsg").textContent=t||""};
@@ -989,7 +1058,10 @@ document.querySelectorAll(".form input").forEach(i=>i.addEventListener("keydown"
 if(window.google&&google.script&&google.script.run)google.script.run.withSuccessHandler(r=>{if(r=="admin")setRole("admin")}).withFailureHandler(()=>{}).getRole();
 if("serviceWorker"in navigator&&location.protocol.startsWith("http"))addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}));
 </script>
-<div id="sach" class="sachov" hidden><div class="sachbar"><b>📖 Sách cá nhân</b><span id="sachMsg" class="note"></span><span class="sp"></span><button id="sachTai" class="chip">Tải bản thảo A5 (PDF)</button><button id="sachDong" class="chip">Đóng</button></div><div id="sachXem"></div></div>
-<script>document.getElementById("sachDong").onclick=()=>BS.dongSach();document.getElementById("sachTai").onclick=()=>BS.taiSach();</script>
+<div id="sach" class="sachov" hidden><div class="sachbar"><b>📖 Sách cá nhân</b><span id="sachMsg" class="note"></span><span class="sp"></span><button id="sachTai" class="chip">Tải bản thảo A5 (PDF)</button><button id="sachIn" class="chip sachchip">Đặt in sách</button><button id="sachDong" class="chip">Đóng</button></div><div id="sachXem"></div>
+<div id="datin" class="datin" hidden><div class="dibox"><button id="diDong" class="didong" aria-label="Đóng">×</button><h2>Đặt in sách cá nhân</h2><p class="note" id="diTen"></p>
+<div id="diForm"><label>Người nhận<input id="diNhan" autocomplete="name"></label><label>Số điện thoại<input id="diSdt" inputmode="tel" autocomplete="tel"></label><label>Địa chỉ nhận sách<textarea id="diDc" rows="2" autocomplete="street-address"></textarea></label><label>Số lượng cuốn<input id="diSl" type="number" min="1" value="1"></label><label>Ghi chú<textarea id="diGc" rows="2"></textarea></label><button id="diGui">Gửi đơn</button><div id="diMsg" class="note"></div></div>
+<div id="diKq"></div></div></div></div>
+<script>document.getElementById("sachDong").onclick=()=>BS.dongSach();document.getElementById("sachTai").onclick=()=>BS.taiSach();document.getElementById("sachIn").onclick=moDatIn;document.getElementById("diDong").onclick=()=>{document.getElementById("datin").hidden=true};document.getElementById("diGui").onclick=guiDatIn;</script>
 </body>
 </html>

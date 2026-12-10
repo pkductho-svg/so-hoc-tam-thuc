@@ -8,7 +8,10 @@ window.APP = {
   slogan:  "Hatha Insight · Hiểu mình – hiểu người",   // dòng chữ nhỏ dưới tên
   sdt:     "0931547687",                               // số ở khung "ĐẶT LỊCH LUẬN GIẢI" (ghi false để ẩn khung)
   zalo:    "0931547687",                               // số Zalo cho nút tròn góc phải (ghi false để ẩn nút)
-  loiCamOn: "Cảm ơn bạn đã tin tưởng, để luận giải tốt nhất hãy liên hệ tôi nhé ❤️"
+  loiCamOn: "Cảm ơn bạn đã tin tưởng, để luận giải tốt nhất hãy liên hệ tôi nhé ❤️",
+  // Tài khoản nhận tiền in sách (hiện mã QR chuyển khoản, KHÔNG ghi sẵn số tiền).
+  // ma: mã ngân hàng theo VietQR, ví dụ "VCB", "MB", "TCB", "ACB", "VPB"…; để trống "" thì không hiện mã QR.
+  nganHang: { ma: "", tenNH: "", stk: "", chuTk: "" }
 };
 
 // ----- 2. MÁY CHỦ MÃ KÍCH HOẠT -----

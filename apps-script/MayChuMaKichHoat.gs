@@ -104,3 +104,57 @@ function bang_() {
 function tra_(o) {
   return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON);
 }
+
+/* ---------- 4. ĐƠN ĐẶT IN SÁCH VÀ LỊCH SỬ TRA CỨU (app gửi lên bằng POST) ----------
+   Tự tạo thêm 2 trang tính trong cùng file: "Đơn in sách" và "Lịch sử tra cứu".
+   Chỉ nhận dữ liệu từ máy đã kích hoạt mã hợp lệ. */
+function doPost(e) {
+  let d = {};
+  try { d = JSON.parse((e.postData && e.postData.contents) || "{}"); } catch (err) { return tra_({ ok: false, msg: "Dữ liệu không hợp lệ." }); }
+  const code = String(d.code || "").trim().toUpperCase(), dev = String(d.dev || "").trim();
+  const lock = LockService.getScriptLock();
+  lock.waitLock(10000);
+  try {
+    if (!maHopLe_(code, dev)) return tra_({ ok: false, msg: "Máy này chưa kích hoạt mã hợp lệ." });
+    if (d.loai === "datIn") {
+      if (!d.nguoiNhan || !d.sdt || !d.diaChi) return tra_({ ok: false, msg: "Vui lòng điền đủ người nhận, số điện thoại và địa chỉ." });
+      const ma = "IN" + Utilities.getUuid().replace(/-/g, "").slice(0, 6).toUpperCase();
+      trang_("Đơn in sách", ["Thời gian", "Mã đơn", "Mã kích hoạt", "Người được luận giải", "Ngày sinh", "Người nhận", "SĐT", "Địa chỉ", "Số lượng", "Ghi chú", "Trạng thái"])
+        .appendRow([new Date(), ma, code, sach_(d.ten), sach_(d.ns), sach_(d.nguoiNhan), sach_(d.sdt), sach_(d.diaChi), Number(d.soLuong) || 1, sach_(d.ghiChu), "Chờ xác nhận"]);
+      return tra_({ ok: true, ma: ma });
+    }
+    if (d.loai === "lichSu") {
+      trang_("Lịch sử tra cứu", ["Thời gian", "Mã kích hoạt", "Phần", "Họ tên", "Ngày sinh", "Thiết bị"])
+        .appendRow([new Date(), code, sach_(d.phan), sach_(d.ten), sach_(d.ns), dev.slice(0, 12)]);
+      return tra_({ ok: true });
+    }
+    return tra_({ ok: false, msg: "Yêu cầu không hợp lệ." });
+  } finally {
+    lock.releaseLock();
+  }
+}
+function maHopLe_(code, dev) {
+  if (!code || !dev) return false;
+  const sh = bang_(), n = sh.getLastRow();
+  if (n < 2) return false;
+  const data = sh.getRange(2, 1, n - 1, 6).getValues();
+  for (let i = 0; i < data.length; i++) {
+    const r = data[i];
+    if (String(r[0]).trim().toUpperCase() !== code) continue;
+    if (/^kh[oó]a/i.test(String(r[5]).trim())) return false;
+    if (r[4] instanceof Date && new Date() > r[4]) return false;
+    return String(r[3] || "").split(",").map(s => s.trim()).indexOf(dev) >= 0;
+  }
+  return false;
+}
+function trang_(ten, cot) {
+  const ss = SpreadsheetApp.openById(PropertiesService.getScriptProperties().getProperty("SHEET_ID"));
+  let sh = ss.getSheetByName(ten);
+  if (!sh) { sh = ss.insertSheet(ten); sh.appendRow(cot); sh.setFrozenRows(1); sh.getRange(1, 1, 1, cot.length).setFontWeight("bold"); }
+  return sh;
+}
+function sach_(v) {  // chặn chèn công thức và giới hạn độ dài
+  let s = String(v == null ? "" : v).slice(0, 500);
+  if (/^[=+\-@]/.test(s)) s = "'" + s;
+  return s;
+}
