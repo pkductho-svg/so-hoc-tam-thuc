@@ -173,7 +173,11 @@ details.gt{background:var(--hl);border-radius:8px;padding:6px 10px;margin:4px 0 
 .bia3d .pg{transform:scale(.5);transform-origin:0 0}
 .dstrang{display:flex;flex-direction:column;gap:14px;align-items:center}
 .ktr{background:#fff;box-shadow:0 4px 16px rgba(46,16,101,.18);overflow:hidden;border-radius:2px}
-#sachXem{touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}.latzoom{display:flex;gap:0;justify-content:center}.zoomable{will-change:auto}
+#sachXem{touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}
+/* lật trang trên điện thoại: hàng nút vừa màn hình, vuốt ngang dành cho lật trang (không kéo khung) */
+#sachXem>.latnav{width:auto;max-width:100%;flex-wrap:wrap;gap:8px;padding:0 4px;box-sizing:border-box}
+.latwrap{touch-action:pan-y}
+@media(max-width:600px){.latnav .chip{padding:7px 12px;font-size:12px}}.latzoom{display:flex;gap:0;justify-content:center}.zoomable{will-change:auto}
 .pg.bia{background:linear-gradient(160deg,#2e1065 0%,#4c1d95 55%,#7c3aed 100%);color:#fff;font-family:inherit}
 .pg.bia .khung{position:absolute;inset:22px;border:2px solid #d4a017;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 26px}
 .pg.bia img{width:86px;height:86px;border-radius:50%;background:#fff;padding:4px;margin-bottom:14px}
@@ -953,6 +957,10 @@ let CHE="lat",XEM=false,ZOOM=1,LATI=0;
 function napLat(){return window.St?Promise.resolve():new Promise((ok,no)=>{const sc=document.createElement("script");sc.src="page-flip.browser.js";sc.onload=ok;sc.onerror=no;document.head.appendChild(sc)})}
 /* ----- Trình xem sách: lật trang / cuộn, phóng to bằng nút, chụm hai ngón tay hoặc chạm hai lần ----- */
 let VIEW=null;
+// Thư viện lật trang không lật lùi được ở chế độ một trang (điện thoại): khi đó lùi trang trực tiếp kèm hiệu ứng trượt nhẹ
+function lui(){const pf=VIEW&&VIEW.pf;if(!pf)return;const i=pf.getCurrentPageIndex();if(i<=0)return;
+ if(VIEW.doi){pf.flipPrev();setTimeout(()=>{if(pf.getCurrentPageIndex()===i&&pf.getState()==="read")pf.turnToPrevPage()},120);return}
+ pf.turnToPrevPage();try{VIEW.host.animate([{transform:"translateX(-40px)",opacity:.35},{transform:"none",opacity:1}],{duration:260,easing:"ease-out"})}catch(e){}}
 const laTrang=()=>document.documentElement.classList.contains("mosach");
 const cuonY=()=>laTrang()?(document.scrollingElement||document.documentElement):VIEW.xem; // phần tử đang cuộn dọc
 const khung=()=>laTrang()?{left:0,top:0,width:innerWidth,height:innerHeight,bottom:innerHeight}:VIEW.xem.getBoundingClientRect();
@@ -997,6 +1005,9 @@ function camUng(xem){ // chụm hai ngón tay và chạm hai lần trên điện
  xem.addEventListener("touchend",e=>{
   if(g&&e.touches.length<2){const x=g;g=null;x.c.style.transform="";x.c.style.transformOrigin="";doiZoomTo(x.z0*x.s,x.m.x,x.m.y);tap=null;return}
   if(e.touches.length||e.changedTouches.length!=1)return;const t=e.changedTouches[0],now=Date.now();
+  // lật trang bằng vuốt ngang (tự xử lý để chạy đều cả hai chiều trên mọi điện thoại)
+  if(VIEW&&VIEW.che=="lat"&&ZOOM<=1&&VIEW.pf&&ch){const dx=t.clientX-ch.x,dy=t.clientY-ch.y;
+   if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.3&&now-ch.t<900){ch=null;tap=null;dx<0?VIEW.pf.flipNext():lui();return}}
   // chỉ tính là "chạm" khi ngón tay không kéo và nhấc ra nhanh; vuốt cuộn trang không bị hiểu nhầm thành chạm hai lần
   if(!ch||ch.di||now-ch.t>300||Math.hypot(t.clientX-ch.x,t.clientY-ch.y)>10){tap=null;ch=null;return}ch=null;
   if(tap&&now-tap.t<320&&Math.hypot(t.clientX-tap.x,t.clientY-tap.y)<30){tap=null;e.preventDefault();doiZoomTo(ZOOM>1.05?1:2,t.clientX,t.clientY)}
@@ -1013,11 +1024,11 @@ async function hienSach(xem){
   const w=VIEW.bw,h=Math.round(A5.HP*w/A5.W),k=w/A5.W;
   const host=document.createElement("div");host.className="latwrap zoomable";xem.appendChild(host);const el=document.createElement("div");host.appendChild(el);VIEW.host=host;
   const nodes=SACH.pages.map(p=>{const d=document.createElement("div");d.className="latpg";d.style.width=w+"px";d.style.height=h+"px";d.appendChild(tr(p,k));el.appendChild(d);return d});
-  const pf=new St.PageFlip(el,{width:w,height:h,size:"fixed",showCover:true,usePortrait:!doi,maxShadowOpacity:.4,mobileScrollSupport:false,disableFlipByClick:true,startPage:Math.min(LATI,SACH.pages.length-1),drawShadow:true,flippingTime:600});
+  const pf=new St.PageFlip(el,{width:w,height:h,size:"fixed",showCover:true,usePortrait:!doi,maxShadowOpacity:.4,mobileScrollSupport:false,disableFlipByClick:true,useMouseEvents:!(("ontouchstart" in window)||navigator.maxTouchPoints>0),startPage:Math.min(LATI,SACH.pages.length-1),drawShadow:true,flippingTime:600});
   pf.loadFromHTML(nodes);VIEW.pf=pf;
   const nav=document.createElement("div");nav.className="latnav";nav.innerHTML=`<button class="chip">‹ Trang trước</button><span></span><button class="chip">Trang sau ›</button>`;xem.appendChild(nav);
   pf.on("flip",()=>{LATI=pf.getCurrentPageIndex();capTrang()});
-  const buoc=t=>{if(ZOOM>1){const d=dotTrang(LATI),n=SACH.pages.length;let i=t>0?d[d.length-1]+1:d[0]-1;if(i<0||i>=n)return;LATI=dotTrang(i)[0];veLatZoom();cuonY().scrollTop=0}else t>0?pf.flipNext():pf.flipPrev()};
+  const buoc=t=>{if(ZOOM>1){const d=dotTrang(LATI),n=SACH.pages.length;let i=t>0?d[d.length-1]+1:d[0]-1;if(i<0||i>=n)return;LATI=dotTrang(i)[0];veLatZoom();cuonY().scrollTop=0}else t>0?pf.flipNext():lui()};
   nav.children[0].onclick=()=>buoc(-1);nav.children[2].onclick=()=>buoc(1);
   apZoom();return}
  if(!XEM&&xem.clientWidth>=600){const bia=SACH.pages[0].cloneNode(true);const b3=document.createElement("div");b3.className="bia3d";b3.appendChild(bia);
