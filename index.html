@@ -217,6 +217,8 @@ html.mosach #gate,html.mosach body>.wrap,html.mosach body>.ov,html.mosach body>.
 html.mosach .sachbar{position:sticky;top:0;z-index:5}html.mosach #sachXem{flex:none;overflow-x:auto;overflow-y:hidden}html.mosach .datin{position:fixed}
 .chexem body>*:not(#sach){display:none!important}.chexem #sach.sachov[hidden]{display:flex!important}
 .chexem #sachTai,.chexem #sachTai4,.chexem #sachIn,.chexem #sachDong,.chexem #sachQt,.chexem #sachLink{display:none!important}.chexem #sachXem{-webkit-user-select:none;user-select:none}
+/* đoạn văn bị tách qua trang: dòng cuối phần trước vẫn canh đều */
+.pdfroot p.cat{text-align-last:justify;margin-bottom:0}.pdfroot p.tiep{margin-top:0;text-indent:0}
 /* canh đều hai bên trong sách */
 .pdfroot.a5s p,.pdfroot.a5s li,.pdfroot.a5s .cb,.pdfroot.a5s .tgn,.pdfroot.a5s .tim,.pg.ngo .ngo-in p{text-align:justify;text-justify:inter-word}
 .pdfroot.a5s .tgd,.pdfroot.a5s .tgd p,.pdfroot.a5s .chuong,.pdfroot.a5s .chuong *,.pdfroot.a5s .tl,.pdfroot.a5s .bc,.pdfroot.a5s .k,.pdfroot.a5s td,.pdfroot.a5s th{text-align:initial}
@@ -896,7 +898,7 @@ ${lk.length?`<div class="sec det"><h2>Luận giải liên kết các số</h2>${
   $("ovl").textContent=(TEN[k]||"")+(tt?" · "+tt:"");$("ovn").textContent=vs.length>1?vs.join(", "):hienThi(k,v);$("ovd").innerHTML=h;$("ovd").scrollTop=0;$("ov").classList.add("on");
   if(full()&&!PAID&&coTheNap())napNoiDung().then(p=>{if(p&&$("ov").classList.contains("on"))popup(k,v)})}
 // ===== SÁCH CÁ NHÂN: bìa, mục lục theo tuổi, bản thảo A5 =====
-const A5={W:520,HP:737,PT:40,PB:46,PI:46,PO:30,kho:"a5",sach:true,scale:2.4,ep:".chuong,.tg,.sec.bo,.dv.dau1"};
+const A5={W:520,HP:737,PT:40,PB:46,PI:46,PO:30,kho:"a5",sach:true,scale:2.4,ep:".chuong,.tg,.sec.bo",epGon:".dv.dau1"};
 let SACH=null,MAU=(()=>{try{return localStorage.getItem("mau_sach")||"hatha"}catch(e){return "hatha"}})();
 const TRI_GC=triSvg("rgba(196,154,72,0.14)","#a8823a"),TRI_HC=triSvg("rgba(160,82,45,0.10)","#9c4a26");
 function trangTrong(cls){const pg=document.createElement("div");pg.className="pg "+cls+(MAU=="co"?" co":"");pg.style.cssText=`width:${A5.W}px;height:${A5.HP}px;box-sizing:border-box;position:relative;overflow:hidden;margin:0`;return pg}
@@ -1203,24 +1205,52 @@ async function danTrang(units,hold,cfg){
  const fits=()=>root.offsetHeight<=HC+1;
  const cur=()=>st.length?st[st.length-1].s:root;
  const isHead=e=>e&&e.nodeType==1&&(/^H[1-6]$/.test(e.tagName)||e.classList.contains("pdh"));
- const SPLIT=e=>e.nodeType==1&&["DIV","UL","OL","SECTION"].includes(e.tagName)&&!e.matches(".pdh,.tri,.bc,.bsg,.nhom,.tw,.pdfhead,.k,.grid,.nguyen");
- const brk=()=>{const c=cur(),carry=[];while(c.lastElementChild&&isHead(c.lastElementChild)){const x=c.lastElementChild;x.remove();carry.unshift(x)}
-  for(let i=st.length-1;i>=0;i--){const s=st[i].s;if(!s.childNodes.length||![...s.childNodes].some(n=>n.nodeType==1||n.textContent.trim()))s.remove()}
-  mk();let p=root;st.forEach(e=>{const s=e.o.cloneNode(false);s.classList.add("tiep");p.appendChild(s);e.s=s;p=s});carry.forEach(x=>cur().appendChild(x));if(carry.length)has=true};
+ const SPLIT=e=>e.nodeType==1&&["DIV","UL","OL","SECTION","TABLE","TBODY"].includes(e.tagName)&&!e.matches(".pdh,.tri,.bc,.bsg,.nhom,.tw,.pdfhead,.k,.grid,.nguyen");
+ const thuc=n=>n.nodeType==1?!!(n.textContent.trim()||n.matches("img,svg,canvas,hr,.tri,.trl")||n.querySelector("img,svg,canvas,hr,.tri")):!!n.textContent.trim();
+ const coND=(s,bo)=>[...s.childNodes].some(n=>n!==bo&&thuc(n));
+ // Sang trang mới: tiêu đề đứng cuối trang (ở mọi cấp, kể cả tiêu đề của khối cha ngay trước khối con đang mở) được mang theo sang trang sau
+ const brk=()=>{const L=st.length,carry=[];for(let i=0;i<=L;i++)carry.push([]);
+  for(let i=L-1;i>=-1;i--){const s=i<0?root:st[i].s,con=i+1<L?st[i+1].s:null;
+   if(con&&coND(con))break;
+   let x=s.lastElementChild;if(x&&x===con)x=x.previousElementSibling;
+   while(x&&isHead(x)){const p=x.previousElementSibling;carry[i+1].unshift(x);x.remove();x=p}
+   if(i>=0&&coND(s,con))break}
+  // danh sách đánh số: phần nối tiếp đếm tiếp số thứ tự
+  const batDau=st.map(e=>e.o.tagName=="OL"?(+(e.s.getAttribute("start")||e.o.getAttribute("start")||1))+e.s.querySelectorAll(":scope>li").length:0);
+  for(let i=L-1;i>=0;i--){const s=st[i].s;if(!coND(s))s.remove()}
+  mk();let p=root;carry[0].forEach(x=>root.appendChild(x));
+  st.forEach((e,i)=>{const s=e.o.cloneNode(false);s.classList.add("tiep");if(batDau[i])s.setAttribute("start",batDau[i]);p.appendChild(s);e.s=s;p=s;carry[i+1].forEach(x=>s.appendChild(x))});
+  if(carry.some(a=>a.length))has=true};
+ // Tách đoạn văn dài ở ranh giới từ để lấp chỗ trống cuối trang (giữ ít nhất 2 dòng mỗi bên)
+ const tachDoan=n=>{const c=cur(),con=HC-root.offsetHeight;
+  if(con<36)return false;
+  const vt=[],tw=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let t;
+  while(t=tw.nextNode()){const s=t.textContent;for(let k=1;k<s.length;k++)if(s[k]===" "&&s[k-1]!==" ")vt.push([t,k])}
+  if(vt.length<12)return false;
+  const phan=(a,b)=>{const r=document.createRange();a?r.setStart(a[0],a[1]):r.setStart(n,0);b?r.setEnd(b[0],b[1]):r.setEnd(n,n.childNodes.length);const q=n.cloneNode(false);q.appendChild(r.cloneContents());return q};
+  const q1=phan(null,vt[0]);c.appendChild(q1);const lh=q1.offsetHeight||22;c.removeChild(q1); // chiều cao một dòng thật
+  let lo=0,hi=vt.length-6,tot=-1;
+  while(lo<=hi){const m=(lo+hi)>>1,q=phan(null,vt[m]);c.appendChild(q);const ok=fits()&&q.offsetHeight>=lh*1.9;c.removeChild(q);if(fits()&&ok){tot=m;lo=m+1}else hi=m-1}
+  if(tot<0)return false;
+  const a=phan(null,vt[tot]);a.classList.add("cat");c.appendChild(a);has=true;
+  const b=phan(vt[tot],null);b.classList.add("tiep");const f=b.firstChild;if(f&&f.nodeType==3)f.textContent=f.textContent.replace(/^\s+/,"");
+  brk();place(b);return true};
  const place=(n,again)=>{
   if(n.nodeType==3&&!n.textContent.trim())return;
   const c=cur();c.appendChild(n);if(fits()){if(n.nodeType==3||!SPLIT(n))has=true;else if(n.textContent.trim())has=true;return}
   c.removeChild(n);
   if(SPLIT(n)&&n.childNodes.length){const sh=n.cloneNode(false);c.appendChild(sh);st.push({o:n,s:sh});if(!fits())brk();[...n.childNodes].forEach(x=>place(x));st.pop();return}
   if(!has||again){c.appendChild(n);has=true;return}
+  if(n.nodeType==1&&n.tagName=="P"&&tachDoan(n))return;
   brk();place(n,true)};
  const meo=document.createElement("div");meo.className="pdfroot"+(cfg.cls?" "+cfg.cls:"");meo.style.cssText=`width:${W-PI-PO}px;position:absolute;left:0;top:0;visibility:hidden`;hold.appendChild(meo);
  const cao=u=>{meo.appendChild(u);const h=u.offsetHeight;meo.removeChild(u);return h};
  mk();
  for(const u of units){await new Promise(r=>setTimeout(r,0));
   const h=cao(u),con=HC-root.offsetHeight;
-  // khối ngắn không vừa chỗ còn lại thì sang trang mới; khối dài được nối tiếp nếu còn từ 30% trang
-  if(has&&((cfg.ep&&u.matches(cfg.ep))||(h>con&&(h<=HC*0.5||con<HC*0.3))))brk();
+  // chương mới, tam giác luôn sang trang mới; chỉ số mới sang trang mới khi trang hiện tại đã gần đầy;
+  // còn lại thì nối tiếp ngay (tách khối, tách đoạn) để không bỏ trống cuối trang
+  if(has&&((cfg.ep&&u.matches(cfg.ep))||(cfg.epGon&&u.matches(cfg.epGon)&&con<HC*0.25)||(h>con&&con<HC*0.12)))brk();
   place(u)}
  meo.remove();hold.appendChild(kho);
  return pages}

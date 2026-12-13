@@ -1,5 +1,5 @@
 // Tăng số phiên bản mỗi khi bạn cập nhật file để điện thoại tải bản mới
-const V = "than-so-hoc-v38";
+const V = "than-so-hoc-v39";
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./config.js", "./du-lieu-bo-so.js", "./noi-dung-mien-phi.js", "./page-flip.browser.js", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png", "./logo-nen.webp", "./logo-chim-trang.webp", "./logo-chim-co.webp", "./logo-tron.png"];
 self.addEventListener("install", e => { e.waitUntil(caches.open(V).then(c => c.addAll(FILES))); self.skipWaiting(); });
 self.addEventListener("activate", e => {
