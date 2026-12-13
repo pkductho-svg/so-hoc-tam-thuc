@@ -1211,7 +1211,7 @@ async function danTrang(units,hold,cfg){
  return pages}
 function chanTrang(pages,dau,boQua){pages.forEach((pg,i)=>{if(boQua&&boQua(i))return;const f=document.createElement("div");f.style.cssText="position:absolute;left:0;right:0;bottom:14px;text-align:center;font-size:10.5px;letter-spacing:.3px;color:"+(pg.classList.contains("co")?"#8a6a3a":"#8b7fb0");f.textContent="Số Học Tâm Thức · Hatha Insight · "+(dau+i);pg.appendChild(f)})}
 async function xuatPdf(pages,cfg,fn,say){
- const opt={margin:0,filename:fn,image:{type:"jpeg",quality:.92},html2canvas:{scale:cfg.scale||2,logging:false,backgroundColor:"#ffffff",width:cfg.W,height:cfg.HP,windowWidth:cfg.W,x:0,y:0,scrollX:0,scrollY:0},jsPDF:{unit:"mm",format:cfg.kho||"a4",orientation:"portrait"},pagebreak:{mode:[]}};
+ const opt={margin:0,filename:fn,image:{type:"jpeg",quality:.8},html2canvas:{scale:cfg.scale||2,logging:false,backgroundColor:"#ffffff",width:cfg.W,height:cfg.HP,windowWidth:cfg.W,x:0,y:0,scrollX:0,scrollY:0},jsPDF:{unit:"mm",format:cfg.kho||"a4",orientation:"portrait"},pagebreak:{mode:[]}};
  say("Đang tạo PDF... (0/"+pages.length+" trang)");
  let w=html2pdf().set(opt).from(pages[0]).toPdf();
  pages.slice(1).forEach((p,i)=>{w=w.get("pdf").then(pdf=>{pdf.addPage();say("Đang tạo PDF... ("+(i+1)+"/"+pages.length+" trang)")}).from(p).toContainer().toCanvas().toPdf()});
