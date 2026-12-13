@@ -172,7 +172,7 @@ details.gt{background:var(--hl);border-radius:8px;padding:6px 10px;margin:4px 0 
 .bia3d::before{content:"";position:absolute;left:0;top:0;bottom:0;width:14px;background:linear-gradient(90deg,rgba(0,0,0,.35),rgba(255,255,255,.12) 60%,rgba(0,0,0,.15));z-index:2}
 .bia3d .pg{transform:scale(.5);transform-origin:0 0}
 .dstrang{display:flex;flex-direction:column;gap:14px;align-items:center}
-.ktr{background:#fff;box-shadow:0 4px 16px rgba(46,16,101,.18);overflow:hidden;border-radius:2px;content-visibility:auto}
+.ktr{background:#fff;box-shadow:0 4px 16px rgba(46,16,101,.18);overflow:hidden;border-radius:2px}
 #sachXem{touch-action:pan-x pan-y;-webkit-overflow-scrolling:touch}.latzoom{display:flex;gap:0;justify-content:center}.zoomable{will-change:auto}
 .pg.bia{background:linear-gradient(160deg,#2e1065 0%,#4c1d95 55%,#7c3aed 100%);color:#fff;font-family:inherit}
 .pg.bia .khung{position:absolute;inset:22px;border:2px solid #d4a017;border-radius:4px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px 26px}
@@ -964,7 +964,7 @@ function capTrang(){const sp=VIEW.xem.querySelector(".latnav span");if(!sp)retur
 function apZoom(){
  $("zPct").textContent=Math.round(ZOOM*100)+"%";
  if(VIEW.che=="lat")return veLatZoom();
- const {w,h,k}=kt();VIEW.xem.querySelectorAll(".ktr").forEach(f=>{f.style.width=w+"px";f.style.height=h+"px";f.style.containIntrinsicSize=w+"px "+h+"px";const c=f.firstElementChild;if(c)c.style.transform=`scale(${k})`})}
+ const {w,h,k}=kt();VIEW.xem.querySelectorAll(".ktr").forEach(f=>{f.style.width=w+"px";f.style.height=h+"px";const c=f.firstElementChild;if(c)c.style.transform=`scale(${k})`})}
 function doiZoomTo(nz,ax,ay){const xem=$("sachXem");if(!SACH||!VIEW)return;
  nz=Math.round(Math.min(3,Math.max(VIEW.che=="lat"?1:0.6,nz))*100)/100;if(Math.abs(nz-ZOOM)<.01)return;
  const xr=xem.getBoundingClientRect();if(ax==null){ax=xr.left+xr.width/2;ay=xr.top+Math.min(xr.height,300)/2}
@@ -979,15 +979,19 @@ function doiZoomTo(nz,ax,ay){const xem=$("sachXem");if(!SACH||!VIEW)return;
  if(r&&r.width){xem.scrollLeft+=r.left+fx*r.width-ax;xem.scrollTop+=r.top+fy*r.height-ay}}
 function doiZoom(d){if(!VIEW)return;doiZoomTo(d===0?1:ZOOM+d)}
 function camUng(xem){ // chụm hai ngón tay và chạm hai lần trên điện thoại
- if(xem.__cu)return;xem.__cu=1;let g=null,tap=null;
+ if(xem.__cu)return;xem.__cu=1;let g=null,tap=null,ch=null;
  const kc=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY),gi=t=>({x:(t[0].clientX+t[1].clientX)/2,y:(t[0].clientY+t[1].clientY)/2});
- xem.addEventListener("touchstart",e=>{if(e.touches.length==2&&VIEW){const c=vungZoom();if(!c)return;const m=gi(e.touches),r=c.getBoundingClientRect();
+ xem.addEventListener("touchstart",e=>{if(e.touches.length==1){const t=e.touches[0];ch={x:t.clientX,y:t.clientY,t:Date.now(),di:false}}else ch=null;
+  if(e.touches.length==2&&VIEW){const c=vungZoom();if(!c)return;const m=gi(e.touches),r=c.getBoundingClientRect();
    g={d0:kc(e.touches),z0:ZOOM,m,c,s:1};c.style.transformOrigin=`${m.x-r.left}px ${m.y-r.top}px`;e.preventDefault();e.stopPropagation()}},{passive:false,capture:true});
- xem.addEventListener("touchmove",e=>{if(g&&e.touches.length==2){const lo=VIEW.che=="lat"?1:.6;g.s=Math.min(3/g.z0,Math.max(lo/g.z0,kc(e.touches)/g.d0));g.m=gi(e.touches);
+ xem.addEventListener("touchmove",e=>{if(ch&&e.touches.length==1){const t=e.touches[0];if(Math.hypot(t.clientX-ch.x,t.clientY-ch.y)>10)ch.di=true}
+  if(g&&e.touches.length==2){const lo=VIEW.che=="lat"?1:.6;g.s=Math.min(3/g.z0,Math.max(lo/g.z0,kc(e.touches)/g.d0));g.m=gi(e.touches);
    g.c.style.transform=`scale(${g.s})`;e.preventDefault();e.stopPropagation()}},{passive:false,capture:true});
  xem.addEventListener("touchend",e=>{
   if(g&&e.touches.length<2){const x=g;g=null;x.c.style.transform="";x.c.style.transformOrigin="";doiZoomTo(x.z0*x.s,x.m.x,x.m.y);tap=null;return}
   if(e.touches.length||e.changedTouches.length!=1)return;const t=e.changedTouches[0],now=Date.now();
+  // chỉ tính là "chạm" khi ngón tay không kéo và nhấc ra nhanh; vuốt cuộn trang không bị hiểu nhầm thành chạm hai lần
+  if(!ch||ch.di||now-ch.t>300||Math.hypot(t.clientX-ch.x,t.clientY-ch.y)>10){tap=null;ch=null;return}ch=null;
   if(tap&&now-tap.t<320&&Math.hypot(t.clientX-tap.x,t.clientY-tap.y)<30){tap=null;e.preventDefault();doiZoomTo(ZOOM>1.05?1:2,t.clientX,t.clientY)}
   else tap={t:now,x:t.clientX,y:t.clientY}},{passive:false,capture:true})}
 async function hienSach(xem){
@@ -1013,7 +1017,10 @@ async function hienSach(xem){
   const wrap=document.createElement("div");wrap.className="bia3dw";wrap.appendChild(b3);xem.appendChild(wrap)}
  const ds=document.createElement("div");ds.className="dstrang zoomable";xem.appendChild(ds);
  const {w,h,k}=kt();
- SACH.pages.forEach((p,i)=>{const f=document.createElement("div");f.className="ktr";f.dataset.i=i;f.style.width=w+"px";f.style.height=h+"px";f.style.containIntrinsicSize=w+"px "+h+"px";f.appendChild(tr(p,k));ds.appendChild(f)});
+ // trang được vẽ khi sắp cuộn tới, vẽ rồi thì giữ nguyên (không bỏ đi khi cuộn ngược lên)
+ const ve=f=>{if(!f.firstElementChild)f.appendChild(tr(SACH.pages[+f.dataset.i],kt().k))};
+ const io="IntersectionObserver" in window?new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){ve(e.target);io.unobserve(e.target)}}),{root:xem,rootMargin:"1500px 0px"}):null;
+ SACH.pages.forEach((p,i)=>{const f=document.createElement("div");f.className="ktr";f.dataset.i=i;f.style.width=w+"px";f.style.height=h+"px";ds.appendChild(f);if(io&&i>2)io.observe(f);else ve(f)});
  $("zPct").textContent=Math.round(ZOOM*100)+"%"}
 async function xemSach(html,ten,che){
  const box=document.createElement("div");box.innerHTML=html;
