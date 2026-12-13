@@ -199,7 +199,7 @@ details.gt{background:var(--hl);border-radius:8px;padding:6px 10px;margin:4px 0 
 .pdfroot .tl:not(.cap1):not(.nhom1){padding-left:14px}.pdfroot .tl.now{background:#fef3c7;border-radius:4px;font-weight:700;padding:2px 4px 2px 14px}
 .pdfroot .chuong{text-align:center;margin:6px 0 14px;padding:12px 0;border-top:2px solid #d4a017;border-bottom:2px solid #d4a017}.pdfroot .chuong .cso{font-size:12px;letter-spacing:4px;text-transform:uppercase;color:#b45309;font-weight:700}.pdfroot .chuong .cten{font-size:20px;font-weight:800;color:#4c1d95;margin-top:4px}
 
-.datin{position:absolute;inset:0;background:rgba(30,16,60,.45);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 12px;z-index:2}.datin[hidden]{display:none!important}
+.datin{position:absolute;inset:0;background:rgba(30,16,60,.45);display:flex;align-items:flex-start;justify-content:center;overflow:auto;padding:30px 12px;z-index:10050}.datin[hidden]{display:none!important}
 .dibox{background:#fff;border-radius:14px;max-width:440px;width:100%;padding:18px 18px 16px;position:relative;box-shadow:0 10px 40px rgba(0,0,0,.25)}.dibox h2{margin:0 0 4px;color:#4c1d95;font-size:18px}
 .dibox label{display:block;font-size:13px;color:#4c1d95;font-weight:600;margin:10px 0 0}.dibox input,.dibox textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;font:inherit;padding:8px 10px;border:1px solid #d8ccf6;border-radius:8px}
 .dibox #diGui{margin-top:14px;width:100%}.didong{position:absolute;right:10px;top:8px;border:0;background:none;font-size:24px;color:#6b21a8;cursor:pointer;width:auto!important;padding:0 6px!important}
@@ -214,7 +214,7 @@ details.gt{background:var(--hl);border-radius:8px;padding:6px 10px;margin:4px 0 
 .dibox>button:not(.didong):not(.chip){margin-top:10px;width:100%}
 /* Khi mở sách: sách cuộn cùng cả trang (Safari trên iPhone hay kẹt khi cuộn khung nổi bên trong) */
 html.mosach #gate,html.mosach body>.wrap,html.mosach body>.ov,html.mosach body>.zalo{display:none!important}html.mosach #sach.sachov{position:static;inset:auto;min-height:100vh;min-height:100dvh}
-html.mosach .sachbar{position:sticky;top:0;z-index:5}html.mosach #sachXem{flex:none;overflow-x:auto;overflow-y:hidden}html.mosach .datin{position:fixed}
+html.mosach .sachbar{position:sticky;top:0;z-index:5}html.mosach #sachXem{flex:none;overflow-x:auto;overflow-y:hidden}html.mosach .datin{position:fixed;z-index:10050;-webkit-overflow-scrolling:touch}
 .chexem body>*:not(#sach){display:none!important}.chexem #sach.sachov[hidden]{display:flex!important}
 .chexem #sachTai,.chexem #sachTai4,.chexem #sachIn,.chexem #sachDong,.chexem #sachQt,.chexem #sachLink{display:none!important}.chexem #sachXem{-webkit-user-select:none;user-select:none}
 /* đoạn văn bị tách qua trang: dòng cuối phần trước vẫn canh đều */
