@@ -32,7 +32,7 @@ body.locked>*:not(#gate){display:none!important}
 
 @media print{:root{padding:0}}
 *{box-sizing:border-box}
-html{scroll-padding-top:env(safe-area-inset-top,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px);overscroll-behavior-x:none}body{overscroll-behavior-x:none}
 body{margin:0;padding:12px;background:var(--bg);color:var(--tx);font:15px/1.6 Montserrat,'Segoe UI',Roboto,Arial,sans-serif}
 .wrap{max-width:900px;margin:auto;position:relative;z-index:1;background:rgba(255,255,255,.42);border-radius:20px;padding:14px;box-shadow:0 8px 24px rgba(76,29,149,.07)}
 .form{background:linear-gradient(135deg,#f5f3ff,#eff6ff);border:1px solid #c084fc;border-radius:12px;padding:14px;display:grid;gap:8px;grid-template-columns:repeat(4,1fr)}
@@ -528,7 +528,14 @@ function lienHeSach(){const A=window.APP||{};
  return A.sdt?{ten:"",sdt:A.sdt}:null}
 function capNutVT(){const q=document.getElementById("sachQt"),l=document.getElementById("sachLink");
  if(q)q.hidden=!(VT&&VT.vaiTro);if(l)l.hidden=!(VT&&VT.vaiTro=="admin")}
-let SCY=0;function moTrangSach(){if(!document.documentElement.classList.contains("mosach"))SCY=scrollY;document.documentElement.classList.add("mosach");document.body.style.overflow="";scrollTo(0,0)}
+/* Vuốt "quay lại" của iPhone/Zalo khi đang xem sách: lật về trang trước thay vì thoát trang */
+function chanQuayLai(){try{if(!(history.state&&history.state.sach))history.pushState({sach:1},"")}catch(e){}}
+addEventListener("popstate",()=>{
+ if(!document.documentElement.classList.contains("mosach"))return;
+ const r=typeof BS!=="undefined"&&BS.quayLai?BS.quayLai():"thoat";
+ if(r==="giu")chanQuayLai();
+ else if(r==="dong"&&!/[?&]xem=/.test(location.search))BS.dongSach(true)});
+let SCY=0;function moTrangSach(){chanQuayLai();if(!document.documentElement.classList.contains("mosach"))SCY=scrollY;document.documentElement.classList.add("mosach");document.body.style.overflow="";scrollTo(0,0)}
 function moQT(){document.getElementById("qt").hidden=false;veQT()}
 function hai(b,fn){b.onclick=()=>{if(b.dataset.ok){fn()}else{b.dataset.ok=1;b.textContent="Chắc chắn?";setTimeout(()=>{delete b.dataset.ok;b.textContent=b.dataset.t},3000)}}}
 async function veQT(){
@@ -958,7 +965,8 @@ function napLat(){return window.St?Promise.resolve():new Promise((ok,no)=>{const
 /* ----- Trình xem sách: lật trang / cuộn, phóng to bằng nút, chụm hai ngón tay hoặc chạm hai lần ----- */
 let VIEW=null;
 // Thư viện lật trang không lật lùi được ở chế độ một trang (điện thoại): khi đó lùi trang trực tiếp kèm hiệu ứng trượt nhẹ
-function lui(){const pf=VIEW&&VIEW.pf;if(!pf)return;const i=pf.getCurrentPageIndex();if(i<=0)return;
+let LUI_T=0;
+function lui(){const pf=VIEW&&VIEW.pf;if(!pf)return;const i=pf.getCurrentPageIndex();if(i<=0)return;LUI_T=Date.now();
  if(VIEW.doi){pf.flipPrev();setTimeout(()=>{if(pf.getCurrentPageIndex()===i&&pf.getState()==="read")pf.turnToPrevPage()},120);return}
  pf.turnToPrevPage();try{VIEW.host.animate([{transform:"translateX(-40px)",opacity:.35},{transform:"none",opacity:1}],{duration:260,easing:"ease-out"})}catch(e){}}
 const laTrang=()=>document.documentElement.classList.contains("mosach");
@@ -999,7 +1007,8 @@ function camUng(xem){ // chụm hai ngón tay và chạm hai lần trên điện
  xem.addEventListener("touchstart",e=>{if(e.touches.length==1){const t=e.touches[0];ch={x:t.clientX,y:t.clientY,t:Date.now(),di:false}}else ch=null;
   if(e.touches.length==2&&VIEW){const c=vungZoom();if(!c)return;const m=gi(e.touches),r=c.getBoundingClientRect();
    g={d0:kc(e.touches),z0:ZOOM,m,c,s:1};c.style.transformOrigin=`${m.x-r.left}px ${m.y-r.top}px`;e.preventDefault();e.stopPropagation()}},{passive:false,capture:true});
- xem.addEventListener("touchmove",e=>{if(ch&&e.touches.length==1){const t=e.touches[0];if(Math.hypot(t.clientX-ch.x,t.clientY-ch.y)>10)ch.di=true}
+ xem.addEventListener("touchmove",e=>{if(ch&&e.touches.length==1){const t=e.touches[0];if(Math.hypot(t.clientX-ch.x,t.clientY-ch.y)>10)ch.di=true;
+   if(VIEW&&VIEW.che=="lat"&&ZOOM<=1&&Math.abs(t.clientX-ch.x)>Math.abs(t.clientY-ch.y)&&e.cancelable)e.preventDefault()}
   if(g&&e.touches.length==2){const lo=VIEW.che=="lat"?1:.6;g.s=Math.min(3/g.z0,Math.max(lo/g.z0,kc(e.touches)/g.d0));g.m=gi(e.touches);
    g.c.style.transform=`scale(${g.s})`;e.preventDefault();e.stopPropagation()}},{passive:false,capture:true});
  xem.addEventListener("touchend",e=>{
@@ -1060,7 +1069,7 @@ async function moSach(){LATI=0;
   say(SACH.pages.length+" trang khổ A5");
  }catch(e){console.error(e);say("Chưa tạo được sách: "+(e.message||"lỗi"))}
 }
-function dongSach(){$("sach").hidden=true;document.documentElement.classList.remove("mosach");document.body.style.overflow="";scrollTo(0,SCY)}
+function dongSach(tuLichSu){if(!tuLichSu)try{if(history.state&&history.state.sach)history.replaceState(null,"")}catch(e){}$("sach").hidden=true;document.documentElement.classList.remove("mosach");document.body.style.overflow="";scrollTo(0,SCY)}
 async function taiSach(kho){
  const say=t=>{$("sachMsg").textContent=t};if(!SACH)return;say("Đang chuẩn bị công cụ PDF...");if(!await napPdf())return say("Chưa tải được công cụ PDF, vui lòng kiểm tra mạng rồi thử lại.");
  const a4=kho=="a4",fn="Sach-ca-nhan-"+slug(SACH.ten.toUpperCase())+(a4?"-A4.pdf":"-A5.pdf");
@@ -1068,7 +1077,13 @@ async function taiSach(kho){
  const cfg=a4?{...A5,kho:"a4",scale:3.2,HP:735}:A5; // 735: vừa khít tỉ lệ A4, chỉ bớt 2px lề dưới
  try{await giaoPdf(await xuatPdf(SACH.pages,cfg,fn,say),fn,say)}catch(e){console.error(e);say("Không tạo được PDF, vui lòng thử lại.")}
 }
- return{setMo:v=>{MO=v},render,popup,calc,traCuu,moSach,dongSach,taiSach,xemSach,zoom:doiZoom,sachHtml:()=>SACH?SACH.pages.map(p=>p.outerHTML).join(""):"",get last(){return R},get args(){return ARGS},get mau(){return MAU}};
+ function quayLai(){ // "giu": ở lại sách, "dong": đóng sách (trong app), "thoat": để trình duyệt quay lại
+ if(!VIEW)return XEM?"thoat":"dong";
+ if(VIEW.che=="lat"){const pf=VIEW.pf,i=ZOOM>1?LATI:(pf?pf.getCurrentPageIndex():0);
+  if(ZOOM>1){if(Date.now()-LUI_T>700){const d=dotTrang(LATI);if(d[0]>0){LATI=dotTrang(d[0]-1)[0];LUI_T=Date.now();veLatZoom()}else return XEM?"giu":"dong"}return "giu"}
+  if(i>0){if(Date.now()-LUI_T>700)lui();return "giu"}}
+ return XEM?"thoat":"dong"}
+return{quayLai,setMo:v=>{MO=v},render,popup,calc,traCuu,moSach,dongSach,taiSach,xemSach,zoom:doiZoom,sachHtml:()=>SACH?SACH.pages.map(p=>p.outerHTML).join(""):"",get last(){return R},get args(){return ARGS},get mau(){return MAU}};
 })();
 $("outB").addEventListener("click",e=>{const el=e.target.closest("[data-k]");if(el)BS.popup(el.dataset.k,el.dataset.v)});
 const closeOv=()=>$("ov").classList.remove("on");$("ov").onclick=closeOv;$("ovx").onclick=closeOv;
